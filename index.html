@@ -63,22 +63,24 @@ input.code{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:.2e
 <script>
 /* ───────── 행사에 맞게 여기만 고치면 됩니다 ───────── */
 const CONFIG={
-  sample:true,            // 실제 장소로 바꾼 뒤 false 로 (예시 안내 문구가 사라짐)
+  sample:true,            // 길 안내(route)를 실제 내용으로 바꾼 뒤 false 로
   staffPin:'1103',        // 담당자 화면 비밀번호
   // 좌표: 담당자 화면의 '이 자리 좌표 확인'에서 나온 값을 넣습니다. 예) [37.123456,127.123456]
-  churchAt:null,          // 교회 입구 [위도,경도]
+  churchAt:[36.345563,127.353051], // 교회 입구 [위도,경도]. 출발점이자 마지막 목적지
   hallAt:[36.346260,127.353544],           // 교육관 입구 [위도,경도]. 넣으면 남은 거리와 자동 도착이 켜집니다
   arriveMeters:25,        // 교육관에서 이 거리 안에 들어오면 도착
   route:['교회 정문으로 나오기','교육관 방향으로 걸어가기','교육관 입구에 도착하기'],
   missions:[
-    {church:'버가모 교회',title:'옷을 입고',
+    {church:'버가모 교회',title:'옷을 입고',sample:true, // 실제 힌트로 바꾼 뒤 false 로
      hint:'교육관에서 말씀이 가장 많이 꽂혀 있는 곳을 찾아가세요.',
      code:'2817',doneCode:'6352',
      ask:'어떤 옷을 입을까요?',picks:['말씀','기도','교제','전도'],
      task:p=>`‘${p}’의 거룩한 옷을 손을 쓰지 않고 입으세요.`,
      how:'성공하면 담당자가 QR을 보여줍니다.'},
     {church:'빌라델비아 교회',title:'즐거이 헌신',
-     hint:'누구에게나 열려 있는 문, 사람들이 가장 많이 드나드는 곳을 찾아가세요.',
+     // 시설부 2층
+     hint:'교회 곳곳을 고치고 돌보는 분들이 있는 곳이에요. 계단으로 2층까지 올라가세요.',
+     at:[36.346122,127.353072],near:'거의 다 왔어요. 2층으로 올라가세요.',
      code:'3894',
      ask:'무엇으로 헌신할까요?',picks:['헌금','봉사','섬김','기도'],
      task:p=>`‘${p}’의 기쁨을 담아 활짝 웃는 사진을 찍으세요.`,
@@ -97,7 +99,7 @@ const KEY='holy-mission-v1',app=document.getElementById('app'),M=CONFIG.missions
 const blank=()=>({at:'start',m:0,walk:0,picks:[null,null],in:[false,false],done:[false,false],photo:'',end:false});
 let S=blank(),staff=false,tab=0,fresh='';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const note=()=>CONFIG.sample?'<p class="small">지금은 예시 문구예요. 실제 장소에 맞게 바꿔 주세요.</p>':'';
+const note=on=>on?'<p class="small">지금은 예시 문구예요. 실제 장소에 맞게 바꿔 주세요.</p>':'';
 
 /* 그림: 미션을 마칠 때마다 옷이 완성된다 */
 const robe=()=>{
@@ -124,25 +126,26 @@ const map=()=>`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" ro
 
 const btn=(act,text,cls='')=>`<button type="button" class="${cls}" data-a="${act}">${text}</button>`;
 const back=(to,t='뒤로')=>btn('to:'+to,t,'quiet');
+const geoBox=cls=>(geo.on?'<p class="dist" id="dist" aria-live="polite"></p>':btn('geo','내 위치 지도 켜기',cls)+'<p class="small" style="margin-top:10px">위치는 이 휴대폰에서만 쓰이고 저장되지 않아요.</p>')+'<p class="err" id="gerr" role="alert"></p>';
 const verify=(kind,label)=>`<label class="btn go">${label}<input type="file" id="qr" accept="image/*" capture="environment"></label>
   <form id="codeForm" data-kind="${kind}"><label class="f" for="codeIn">또는 인증번호 입력</label><input class="code" id="codeIn" inputmode="numeric" maxlength="4" autocomplete="off"><button>확인</button></form><p class="err" id="err" role="alert"></p>`;
 
 const V={
  start:()=>`<h1 tabindex="-1">거룩한 옷을 입고 즐거이 헌신하자</h1><p class="verse">주의 권능의 날에 주의 백성이 거룩한 옷을 입고 즐거이 헌신하니 (시편 110:3)</p>
   ${btn('to:nav','출발하기','go')}${btn('staff','담당자 화면','quiet')}`,
- nav:()=>`<h1 tabindex="-1">교육관으로 가세요</h1>${geo.on?'<p class="dist" id="dist" aria-live="polite"></p>':btn('geo','내 위치 지도 켜기','go')+'<p class="small" style="margin-top:10px">위치는 이 휴대폰에서만 쓰이고 저장되지 않아요.</p>'}<p class="err" id="err" role="alert"></p><p>${geo.on?'위치가 잘 안 맞으면 지나온 곳을 눌러 주세요.':'지도 없이 가려면 지나온 곳을 차례로 눌러 주세요.'}</p>
-  <ol class="route">${CONFIG.route.map((r,i)=>`<li><button type="button" data-a="walk:${i}" aria-pressed="${i<S.walk}">${r}</button></li>`).join('')}</ol>${note()}
+ nav:()=>`<h1 tabindex="-1">교육관으로 가세요</h1>${geoBox('go')}<p>${geo.on?'위치가 잘 안 맞으면 지나온 곳을 눌러 주세요.':'지도 없이 가려면 지나온 곳을 차례로 눌러 주세요.'}</p>
+  <ol class="route">${CONFIG.route.map((r,i)=>`<li><button type="button" data-a="walk:${i}" aria-pressed="${i<S.walk}">${r}</button></li>`).join('')}</ol>${note(CONFIG.sample)}
   ${S.walk>=CONFIG.route.length?btn('to:hub','교육관 도착, 미션 고르기','go'):''}${back('start')}`,
  hub:()=>`<h1 tabindex="-1">${geo.arrived?'교육관 도착! 미션을 고르세요':S.done.some(Boolean)?'남은 미션으로 가세요':'미션을 고르세요'}</h1><p>두 미션을 모두 마치면 마지막 목적지가 열립니다.</p><div class="stack">
   ${M.map((m,i)=>`<button type="button" class="place ${S.done[i]?'ok':''}" data-a="m:${i}" ${S.done[i]?'disabled':''}><b>${m.church}</b><span>미션 ${i+1}. ${m.title}</span><i>${S.done[i]?'완료':'선택'}</i></button>`).join('')}
   <button type="button" class="place" disabled><b>마지막 목적지</b><span>미션 2개를 마치면 공개</span><i>잠김</i></button></div>${back('nav','길 안내 다시 보기')}`,
- hint:()=>`<h1 tabindex="-1">${M[S.m].church}로 가세요</h1><p class="hint">${M[S.m].hint}</p>${note()}<p>도착하면 담당자의 QR을 찍어 주세요.</p>${verify('in','도착 QR 찍기')}${back('hub','다른 미션 고르기')}`,
+ hint:()=>`<h1 tabindex="-1">${M[S.m].church}로 가세요</h1><p class="hint">${M[S.m].hint}</p>${note(M[S.m].sample)}${M[S.m].at?geoBox(''):''}<p>도착하면 담당자의 QR을 찍어 주세요.</p>${verify('in','도착 QR 찍기')}${back('hub','다른 미션 고르기')}`,
  pick:()=>`<h1 tabindex="-1">${M[S.m].ask}</h1><p>하나를 누르면 미션이 나옵니다.</p><div class="pick">${M[S.m].picks.map((p,i)=>btn('pick:'+i,p)).join('')}</div>${back('hub','미션 목록')}`,
  task:()=>{const m=M[S.m],p=m.picks[S.picks[S.m]];return `<h1 tabindex="-1">${m.task(p)}</h1><p>${m.how}</p>${
   m.doneCode?verify('done','성공 QR 찍기')
   :S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">${btn('finish','이 사진으로 완료','go')}<label class="btn" style="margin-top:10px">다시 찍기<input type="file" id="pic" accept="image/*"></label>`
   :`<label class="btn go">웃는 사진 찍기<input type="file" id="pic" accept="image/*"></label><p class="small" style="margin-top:12px">사진은 이 휴대폰에만 남고 어디에도 전송되지 않아요.</p>`}<p class="err" id="${m.doneCode?'err2':'err'}" role="alert"></p>${back('pick','다시 고르기')}`},
- final:()=>`<h1 tabindex="-1">${CONFIG.final.church}로 가시오</h1><p class="hint">${CONFIG.final.text}</p><p>미션 2개를 모두 마쳤습니다. 마지막 목적지에서 함께 만나요.</p>${btn('arrive','도착했어요','go')}`,
+ final:()=>`<h1 tabindex="-1">${CONFIG.final.church}로 가시오</h1><p class="hint">${CONFIG.final.text}</p><p>미션 2개를 모두 마쳤습니다. 마지막 목적지에서 함께 만나요.</p>${CONFIG.churchAt?geoBox(''):''}${btn('arrive','도착했어요','go')}`,
  talk:()=>`<h1 tabindex="-1">이제 함께 교제해요</h1><p class="verse">볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라 (요한계시록 3:20)</p>
   ${S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">`:''}<p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 헌신했습니다.</p><h2>함께 나눌 이야기</h2><ol class="talk">${CONFIG.talk.map(t=>`<li>${t}</li>`).join('')}</ol>`
 };
@@ -154,7 +157,9 @@ function staffView(){
   return `<h1 tabindex="-1">${Q[tab][0]}</h1><p>이 화면을 참가자에게 보여주세요.</p><div class="qr">${svg}<p class="num">${Q[tab][1]}</p></div><h2 style="margin-top:24px">다른 QR 보기</h2><div class="tabs">${Q.map((q,i)=>`<button type="button" data-a="tab:${i}" aria-pressed="${i===tab}">${q[0]}</button>`).join('')}</div>${btn('leave','참가자 화면으로')}<h2 style="margin-top:28px">행사 준비</h2><p class="small">교회 입구와 교육관 입구에 직접 서서 눌러 주세요.</p>${btn('where','이 자리 좌표 확인')}<p id="coord" class="dist" style="user-select:all;margin-top:12px"></p><p class="err" id="err" role="alert"></p>${btn('reset','이 휴대폰 진행 기록 지우기','quiet')}`;
 }
 /* 위치: 참가자가 '내 위치 지도 켜기'를 누를 때만 사용 */
-const geo={on:false,id:null,map:null,el:null,pos:null,arrived:false,follow:true};
+const target=()=>S.at==='nav'?CONFIG.hallAt:S.at==='final'?CONFIG.churchAt:M[S.m].at;
+const gerr=t=>{const e=document.getElementById('gerr');if(e)e.textContent=t};
+const geo={on:false,screen:'',id:null,map:null,el:null,pos:null,arrived:false,follow:true};
 const GEO_ERR={1:'위치 사용이 꺼져 있어요. 휴대폰과 브라우저 설정에서 위치를 허용하거나, 아래 단계를 눌러 진행해 주세요.',2:'지금 위치를 찾을 수 없어요. 하늘이 보이는 곳에서 다시 시도해 주세요.',3:'위치를 찾는 데 오래 걸리고 있어요. 하늘이 보이는 곳으로 나가 주세요.'};
 function stopGeo(){if(geo.id!==null)navigator.geolocation.clearWatch(geo.id);geo.map?.remove();Object.assign(geo,{on:false,id:null,map:null,el:null,pos:null,follow:true})}
 function watch(ok,bad){
@@ -162,42 +167,43 @@ function watch(ok,bad){
   return navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 }
 function startGeo(){
-  if(!self.L){err('지도를 불러오지 못했어요. 새로고침해 주세요.');return}
-  geo.on=true;geo.arrived=false;draw(false);
-  geo.id=watch(p=>{geo.pos=p.coords;moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.pos)err(GEO_ERR[e.code]||GEO_ERR[2])});
+  if(!self.L){gerr('지도를 불러오지 못했어요. 새로고침해 주세요.');return}
+  geo.on=true;geo.screen=S.at;geo.arrived=false;draw(false);
+  geo.id=watch(p=>{geo.pos=p.coords;moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.pos)gerr(GEO_ERR[e.code]||GEO_ERR[2])});
 }
 function mountMap(){
   const art=app.querySelector('.art');art.innerHTML='';
   if(geo.el){art.append(geo.el);geo.map.invalidateSize()}
   else{
     geo.el=document.createElement('div');geo.el.id='map';art.append(geo.el);
-    geo.map=L.map(geo.el);geo.map.attributionControl.setPrefix(false);geo.map.setView(CONFIG.hallAt||CONFIG.churchAt||[36.4,127.9],CONFIG.hallAt||CONFIG.churchAt?17:7);
+    geo.map=L.map(geo.el);geo.map.attributionControl.setPrefix(false);geo.map.setView(target()||CONFIG.churchAt||[36.4,127.9],target()||CONFIG.churchAt?17:7);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(geo.map);
     const pin=(at,t,c)=>at&&L.marker(at,{interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="pin ${c}">${t}</div>`})}).addTo(geo.map);
-    pin(CONFIG.churchAt,'교회','c');pin(CONFIG.hallAt,'교육관','');
+    S.at==='final'?pin(CONFIG.churchAt,CONFIG.final.church.replace(' 교회',''),''):pin(CONFIG.churchAt,'교회','c');pin(CONFIG.hallAt,'교육관',S.at==='nav'?'':'c');if(S.at==='hint')pin(M[S.m].at,M[S.m].church.replace(' 교회',''),'');
     geo.map.on('dragstart',()=>{geo.follow=false});
   }
   showDist();
 }
+function arrive(){S.end=true;fresh='end';go('talk')}
 function moveMe(){
   if(!geo.on||!geo.map)return;
-  const at=[geo.pos.latitude,geo.pos.longitude];err('');
+  const at=[geo.pos.latitude,geo.pos.longitude],to=target();gerr('');
   if(!geo.dot||geo.dot._map!==geo.map){
     geo.ring=L.circle(at,{radius:geo.pos.accuracy,weight:0,fillColor:'#1a73ff',fillOpacity:.15,interactive:false}).addTo(geo.map);
     geo.line=L.polyline([],{color:'#1f3fb0',weight:5,dashArray:'2 11',interactive:false}).addTo(geo.map);
     geo.dot=L.marker(at,{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:'me',iconSize:[24,24]})}).addTo(geo.map);
-    if(CONFIG.hallAt)geo.map.fitBounds([at,CONFIG.hallAt],{padding:[50,50],maxZoom:18,animate:false});else geo.map.setView(at,18,{animate:false});
+    if(to)geo.map.fitBounds([at,to],{padding:[50,50],maxZoom:18,animate:false});else geo.map.setView(at,18,{animate:false});
   }else if(geo.follow&&!geo.map.getBounds().pad(-.2).contains(at))geo.map.panTo(at);
   geo.dot.setLatLng(at);geo.ring.setLatLng(at).setRadius(geo.pos.accuracy);
-  if(CONFIG.hallAt)geo.line.setLatLngs([at,CONFIG.hallAt]);
+  if(to)geo.line.setLatLngs([at,to]);
   showDist();
-  if(CONFIG.hallAt&&geo.pos.accuracy<=50&&geo.map.distance(at,CONFIG.hallAt)<=CONFIG.arriveMeters){
-    navigator.vibrate?.(200);S.walk=CONFIG.route.length;geo.arrived=true;go('hub');
+  if(S.at!=='hint'&&to&&geo.pos.accuracy<=50&&geo.map.distance(at,to)<=CONFIG.arriveMeters){
+    navigator.vibrate?.(200);if(S.at==='final'){arrive();return}S.walk=CONFIG.route.length;geo.arrived=true;go('hub');
   }
 }
 function showDist(){
   const e=document.getElementById('dist');if(!e)return;let t='내 위치를 찾는 중이에요.';
-  if(geo.pos){t='파란 점이 내 위치예요.';if(CONFIG.hallAt){const d=geo.map.distance([geo.pos.latitude,geo.pos.longitude],CONFIG.hallAt);t='교육관까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}}
+  if(geo.pos){t='파란 점이 내 위치예요.';const to=target();if(to){const d=geo.map.distance([geo.pos.latitude,geo.pos.longitude],to),m=S.at==='hint'&&M[S.m];t=m&&m.near&&d<=CONFIG.arriveMeters&&geo.pos.accuracy<=50?m.near:(m?m.church:S.at==='final'?CONFIG.final.church:'교육관')+'까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}}
   if(e.textContent!==t)e.textContent=t;
 }
 let spot=null;
@@ -207,10 +213,10 @@ function where(){
   spot=watch(p=>{const c=document.getElementById('coord');if(c)c.textContent=`${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)} (오차 약 ${Math.round(p.coords.accuracy)}m)`},x=>{e.textContent='';err(GEO_ERR[x.code]||GEO_ERR[2])});
 }
 function draw(move=true){
-  const at=staff?'staff':S.at;if(at!=='nav'&&geo.on)stopGeo();if(at!=='staff')stopSpot();if(at!=='hub')geo.arrived=false;
+  const at=staff?'staff':S.at;if(geo.on&&at!==geo.screen)stopGeo();if(at!=='staff')stopSpot();if(at!=='hub')geo.arrived=false;
   app.className="v-"+at+(geo.on?' live':'');
   app.innerHTML=`<div class="art">${at==='nav'?map():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
-  if(at==='nav'&&geo.on)mountMap();
+  if(geo.on)mountMap();
   else if(at==='nav'){const w=document.getElementById('way'),p=w.getPointAtLength(w.getTotalLength()*S.walk/CONFIG.route.length);const me=document.getElementById('me');me.setAttribute('cx',p.x);me.setAttribute('cy',p.y)}
   if(move){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
   fresh='';if(!staff)save();
@@ -241,7 +247,7 @@ app.addEventListener('click',e=>{
   else if(a==='m'){S.m=+x;go(!S.in[S.m]?'hint':S.picks[S.m]===null?'pick':'task')}
   else if(a==='pick'){S.picks[S.m]=+x;go('task')}
   else if(a==='finish')finish();
-  else if(a==='arrive'){S.end=true;fresh='end';go('talk')}
+  else if(a==='arrive')arrive();
   else if(a==='geo')startGeo();
   else if(a==='where')where();
   else if(a==='staff'){staff='pin';draw()}
