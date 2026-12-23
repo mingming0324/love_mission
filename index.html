@@ -22,6 +22,7 @@ p{margin-block:0 14px}.verse,.small{color:var(--soft);font-size:15px}
 .hint{font-size:20px;line-height:1.6;font-weight:500}
 button,.btn{font-family:inherit;font-size:17px;font-weight:600;line-height:1.35;min-height:54px;border-radius:12px;border:2px solid var(--blue);background:transparent;color:var(--blue);padding:12px 18px;cursor:pointer;display:block;width:100%;text-align:center;transition:transform .12s}
 button:active,.btn:active{transform:scale(.98)}
+.link{display:flex;align-items:center;justify-content:center;min-height:54px;padding:12px 16px;border-radius:12px;font-weight:600;text-decoration:none}
 .go{background:var(--red);border-color:var(--red);color:#fff}
 .quiet{border-color:transparent;font-weight:500;min-height:46px;margin-top:6px}
 .stack>*+*{margin-top:10px}
@@ -83,6 +84,7 @@ const CONFIG={
      pin:[572,1308],       // 그림 지도에서 빛나는 자리 (교회 지붕 위)
      snack:true},          // 간식을 주지 않으면 false 로
   closing:'동계수련에 함께해요~', // 마지막 화면 문구
+  retreatUrl:'https://galilee.jbch.org/promotion/2027/winter/', // 동계수련회 홈페이지
   talk:['내가 고른 옷은 지금 나에게 왜 필요한가요?','즐겁게 헌신했던 순간을 하나 나눠 주세요.','이번 주에 함께 실천할 한 가지를 정해 보세요.']
 };
 /* ─────────────────────────────────────────────── */
@@ -125,20 +127,19 @@ const person=(()=>{ // 흰 옷을 입은 친구 한 명
 const plate=`<rect x="-14" y="-102" width="28" height="25" rx="3" fill="#e9b63c"/>${['#c8202f','#fffdf7','#2f9e78','#6d2f8e','#3f63d8','#e27a2c'].map((c,i)=>`<rect x="${-11+i%3*8}" y="${-98+(i/3|0)*9}" width="6" height="7" rx="1.5" fill="${c}"/>`).join('')}`;
 const confetti=()=>Array.from({length:34},(_,i)=>`<rect x="${(i*73)%400}" y="${(i*47)%190}" width="9" height="14" rx="2" fill="${['#1f3fb0','#e9b63c','#2f9e78','#fff','#c8202f','#6d2f8e'][i%6]}" transform="rotate(${i*37} ${(i*73)%400} ${(i*47)%190})"/>`).join('');
 const pink=()=>`<path d="M-900-600h2200v1300h-2200z" fill="#f9b4c8"/><g fill="#fcd0dc">${Array.from({length:13},(_,i)=>`<path d="M200 262L188-620h24z" transform="rotate(${-90+i*15} 200 262)"/>`).join('')}</g>`;
-const friends=party=>{
+const friends=()=>{
   const one=person,K='#17204a';
   return `<svg viewBox="0 0 400 390" style="overflow:visible" preserveAspectRatio="xMidYMax meet" role="img" aria-label="흰 옷을 입은 사랑부 친구들이 손을 잡고 기뻐하는 모습">
   ${pink()}
   ${heart(200,186,1.28,'#fff0f4')}${heart(200,186,1.12,'#ee5f86')}${heart(200,182,.86,'#f78aa6')}
   ${[[38,64,.13,'#e23d6b',-14],[86,22,.09,'#fff',10],[362,58,.14,'#e23d6b',14],[318,16,.09,'#fff',-10],[16,150,.08,'#fff',-8],[386,146,.09,'#fff',12],[200,40,.09,'#e23d6b',0]].map(([x,y,k,c,a],i)=>`<g class="hop" style="animation-delay:-${i*.4}s">${heart(x,y,k,c,a)}</g>`).join('')}
-  <path d="M-900 330Q-200 250 60 292T400 282 1300 330V900H-900z" fill="${party?'#ffe3ec':'#f58fae'}"/><path d="M-900 380Q0 300 200 322T1300 380V900H-900z" fill="${party?'#fff':'#e56a90'}"/>
+  <path d="M-900 330Q-200 250 60 292T400 282 1300 330V900H-900z" fill="#f58fae"/><path d="M-900 380Q0 300 200 322T1300 380V900H-900z" fill="#e56a90"/>
   ${[[22,352],[62,378],[128,384],[262,382],[338,376],[380,350]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle cx="-5" r="5" fill="#fff"/><circle cx="5" r="5" fill="#fff"/><circle cy="-5" r="5" fill="#fff"/><circle cy="5" r="5" fill="#fff"/><circle r="4" fill="${i%2?'#e9b63c':'#c8202f'}"/></g>`).join('')}
-  ${one(48,356,.86,0,'#3a2a22','#f3c9a5','#1f3fb0',[-36,-150],party?[34,-146]:[39,-106],party?plate:'',0)}
-  ${one(352,356,.86,4,'#2a1d1a','#e5b48c','#6d2f8e',party?[-34,-146]:[-39,-106],[36,-150],party?plate:'',.5)}
-  ${one(122,364,.95,1,K,'#f6d3b3','#c8202f',party?[-34,-148]:[-40,-104],party?[34,-148]:[38,-112],party?plate:'',.9)}
-  ${one(278,364,.95,3,'#5a3422','#f3c9a5','#2f9e78',party?[-34,-148]:[-38,-112],party?[34,-148]:[40,-104],party?plate:'',1.3)}
-  ${one(200,372,1.06,2,'#2b2b3a','#f0c39c','#c98f1c',party?[-34,-150]:[-36,-106],party?[34,-150]:[36,-106],plate,.3)}
-  ${party?Array.from({length:38},(_,i)=>{const x=(i*83)%440-20,y=(i*53)%330-10,k=.6+i%4*.25;return i%3?`<circle cx="${x}" cy="${y}" r="${2.5+i%3*1.4}" fill="#fff"/>`:`<g class="hop" style="animation-delay:-${i%7*.3}s"><path d="M-9 0h18M-4.5-7.8l9 15.6M4.5-7.8l-9 15.6" transform="translate(${x} ${y}) scale(${k})" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`}).join(''):''}</svg>`};
+  ${one(48,356,.86,0,'#3a2a22','#f3c9a5','#1f3fb0',[-36,-150],[39,-106],'',0)}
+  ${one(352,356,.86,4,'#2a1d1a','#e5b48c','#6d2f8e',[-39,-106],[36,-150],'',.5)}
+  ${one(122,364,.95,1,K,'#f6d3b3','#c8202f',[-40,-104],[38,-112],'',.9)}
+  ${one(278,364,.95,3,'#5a3422','#f3c9a5','#2f9e78',[-38,-112],[40,-104],'',1.3)}
+  ${one(200,372,1.06,2,'#2b2b3a','#f0c39c','#c98f1c',[-36,-106],[36,-106],plate,.3)}</svg>`};
 const robeOf=c=>`<path d="M-15-34Q0-26 15-34L45-12 33 9 20-3 28 42Q0 52-28 42L-20-3-33 9-45-12z" fill="#fff" stroke="#17204a" stroke-width="4.5" stroke-linejoin="round"/><path d="M-20 4Q0 10 20 4l2 11Q0 21-22 15z" fill="${c}"/><path d="M4 16l-2 20 8 1 2-22z" fill="${c}"/><path d="M-27 32Q0 42 27 32l1 8Q0 50-28 40z" fill="${c}"/>`;
 const ask=(x,y,k,d=0)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="hop" style="animation-delay:-${d}s"><path d="M-10 22l10 14 10-14z" fill="#fff"/><circle r="27" fill="#fff"/><text y="12" font-size="35" font-weight="600" text-anchor="middle" fill="#e23d6b">?</text></g></g>`;
 const scene=(label,inner)=>`<svg viewBox="0 0 400 296" style="overflow:visible" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${label}">${pink()}${[[20,30,.08,'#e23d6b',-12],[380,30,.08,'#e23d6b',12],[14,150,.07,'#fff',-10],[388,156,.07,'#fff',10]].map(([x,y,k,c,a],i)=>`<g class="hop" style="animation-delay:-${i*.4}s">${heart(x,y,k,c,a)}</g>`).join('')}
@@ -162,7 +163,22 @@ const offer=()=>scene('헌금, 봉사, 섬김, 기도 가운데 무엇을 할지
 const photo=()=>scene('활짝 웃으며 함께 사진을 찍는 친구들',`<g transform="rotate(-3 200 140)"><rect x="72" y="16" width="256" height="238" rx="10" fill="#b83c63" opacity=".3" transform="translate(6 8)"/><rect x="72" y="16" width="256" height="238" rx="10" fill="#fffdf7"/><clipPath id="ph"><rect x="88" y="32" width="224" height="174"/></clipPath><g clip-path="url(#ph)"><rect x="88" y="32" width="224" height="174" fill="#ffd66e"/>${heart(200,104,.62,'#ffe9ae')}${P[0](134,258,1,[-34,-150],[36,-106],.2)}${P[2](266,258,1,[-36,-106],[34,-150],.9)}${P[1](200,268,1.1,[-34,-108],[34,-108],.5)}</g>${heart(200,230,.1,'#e23d6b')}<path d="M104 68V48h20M296 68V48h-20M104 170v20h20M296 170v20h-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><path class="hop" d="M336 18l7 20 20 7-20 7-7 20-7-20-20-7 20-7z" fill="#fff"/><path class="hop" style="animation-delay:-.9s" d="M54 188l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff"/>`);
 /* 교제: 한 상에 둘러앉아 */
 const table=()=>scene('한 상에 둘러앉아 함께 나누는 친구들',confetti()+P[0](64,262,.94,[-34,-148],[36,-92],0)+P[3](154,250,.94,[-36,-96],[36,-96],.5)+P[1](246,250,.94,[-36,-96],[36,-96],1)+P[2](336,262,.94,[-36,-92],[34,-148],1.4)+`<path d="M4 226h392l22 90H-18z" fill="#fff" stroke="#17204a" stroke-width="4"/><path d="M4 226q24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0z" fill="#ef6f93"/><ellipse cx="200" cy="222" rx="204" ry="22" fill="#fffdf7" stroke="#17204a" stroke-width="4"/>${CONFIG.final.snack?`<path d="M168 214v-26q32-12 64 0v26q-32 12-64 0z" fill="#f7a1ba" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/><path d="M168 190q32 12 64 0-32-14-64 0z" fill="#fff" stroke="#17204a" stroke-width="4"/>${heart(200,176,.08,'#e23d6b')}${[[104,216],[120,220],[112,209]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#d99a52" stroke="#17204a" stroke-width="3"/>`).join('')}${[[62,'#ffb03b'],[268,'#ffb03b'],[338,'#8fc3ff']].map(([x,c])=>`<path d="M${x-9} 198h18l-3 26h-12z" fill="${c}" stroke="#17204a" stroke-width="3.5" stroke-linejoin="round"/>`).join('')}<circle cx="300" cy="216" r="10" fill="#e23d3d" stroke="#17204a" stroke-width="3"/>`:heart(200,206,.14,'#e23d6b')}`);
-const art=at=>at==='hint'||at==='final'?map():at==='hub'?choosing():at==='pick'?(S.m?offer():closet()):at==='task'?(S.m?photo():wear()):at==='talk'?table():friends(at==='end');
+/* 마지막: 눈 덮인 갈릴리 수양관 (사진의 건물 배치를 따라 그림) */
+const retreat=()=>{
+  const K='#17204a';
+  // 건물: 앞면(x,y,w,h) + 오른쪽 옆면(d) + 눈 쌓인 지붕, 창문 행x열
+  const b=(x,y,w,h,d,rows,cols,win='#5f82ea')=>{const u=d*.45,cw=w/cols,rh=h/(rows+.4);return `<g stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M${x+w} ${y}l${d}-${u}v${h}l${-d} ${u}z" fill="#d9dcec"/><path d="M${x} ${y}h${w}v${h}h${-w}z" fill="#fffdf7"/><path d="M${x} ${y}l${d}-${u}h${w}l${-d} ${u}z" fill="#fff"/></g>${Array.from({length:rows*cols},(_,i)=>`<rect x="${(x+i%cols*cw+cw*.2).toFixed(1)}" y="${(y+(i/cols|0)*rh+rh*.38).toFixed(1)}" width="${(cw*.6).toFixed(1)}" height="${(rh*.5).toFixed(1)}" rx="1" fill="${i*7%5===0?'#ffd66e':win}"/>`).join('')}`};
+  const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-3 0h6v8h-6z" fill="#8f4a2a"/><path d="M0-44l15 22h-7l11 22h-38l11-22h-7z" fill="#2f9e78"/><path d="M0-44l9 13-5-2-4 4-4-4-5 2zM-14-10l5-5 5 4 4-4 4 4 5-4 5 5-3-8h-22z" fill="#fff"/></g>`;
+  const bus=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="${K}" stroke-width="2.4"><rect x="-22" y="-20" width="44" height="20" rx="4" fill="${c}"/><path d="M-17-16h34v7h-34z" fill="#dfe8ff" stroke="none"/><path d="M-22-20q22-6 44 0" fill="#fff"/><circle cx="-12" r="4" fill="${K}"/><circle cx="12" r="4" fill="${K}"/></g>`;
+  return `<svg viewBox="0 0 400 296" style="overflow:visible" preserveAspectRatio="xMidYMax meet" role="img" aria-label="눈 덮인 산속 갈릴리 수양관 앞에서 손을 흔드는 사랑부 친구들">${pink()}
+  <path d="M-900 120L-300 40-120 90 20 36 96 74 170 40 268 6 340 52 420 26 700 80 1300 30V900H-900z" fill="#e9a9c4"/><path d="M20 36l40 20-14 2-10 10-14-8-18 6-24 4zM268 6l44 28-16 0-12 12-18-10-16 8-28-8zM420 26l60 18-24 4-16 10-24-10-24-6z" fill="#fff"/>
+  <path d="M-900 150Q-100 60 60 84T400 78 1300 130V900H-900z" fill="#ffe3ec"/>${[[8,92,.5],[30,88,.6],[238,82,.5],[258,80,.6],[382,96,.6],[404,102,.7],[-30,100,.7],[-70,104,.8],[440,108,.8],[480,112,.8]].map(t=>tree(...t)).join('')}
+  ${b(6,86,54,26,12,2,7)}${b(92,82,62,42,22,3,6)}${b(56,108,40,52,12,5,4)}${b(178,84,86,66,42,3,6)}${b(166,122,72,44,20,4,7)}${b(-6,140,56,28,10,2,7)}${b(338,146,50,60,22,5,4)}
+  <path d="M-900 210Q-100 150 120 172T400 190 1300 210V900H-900z" fill="#fff"/><path d="M304 128Q318 158 286 186T236 300H330Q330 220 336 186T318 126z" fill="#f3d3de" stroke="#fff" stroke-width="4"/>
+  ${bus(309,152,.42,'#c8202f')}${bus(308,170,.55,'#2f63c9')}${bus(300,194,.72,'#e9b63c')}${[[10,206,.8],[38,196,.65],[384,236,1],[352,222,.75],[-40,214,.9],[-90,222,1],[440,240,1],[500,236,1]].map(t=>tree(...t)).join('')}
+  ${P[3](62,288,.68,[-32,-150],[36,-90],.9)}${P[0](118,292,.72,[-36,-90],[34,-150],.2)}${P[1](186,294,.78,[-34,-150],[34,-150],.6)}${P[2](250,290,.7,[-36,-90],[34,-150],1.2)}
+  ${Array.from({length:46},(_,i)=>`<circle cx="${(i*83)%560-80}" cy="${(i*53)%280}" r="${1.8+i%3}" fill="#fff" ${i%4?'':'class="hop"'}/>`).join('')}</svg>`};
+const art=at=>at==='hint'||at==='final'?map():at==='hub'?choosing():at==='pick'?(S.m?offer():closet()):at==='task'?(S.m?photo():wear()):at==='talk'?table():at==='end'?retreat():friends();
 /* 미션 고르기 그림: 1번 옷 카드, 2번 헌신(웃는 하트) 카드. 마친 카드는 흐려지고 체크가 붙는다 */
 const choosing=()=>{
   const card=(x,a,i,icon,c)=>`<g transform="translate(${x} 104) rotate(${a})" ${S.done[i]?'opacity=".6"':`data-a="m:${i}" style="cursor:pointer"`}><g class="${S.done[i]?'':'hop'}" style="animation-delay:-${i*.9}s">
@@ -241,7 +257,7 @@ const V={
  talk:()=>`<h1 tabindex="-1">${CONFIG.final.snack?'간식을 먹으며 교제해요':'이제 함께 교제해요'}</h1><h2>${S.name?esc(S.name)+' 님, ':''}모두 마쳤어요!</h2><p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 즐거이 헌신했습니다.</p>
   ${S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">`:''}<h2>함께 나눌 이야기</h2><ol class="talk">${CONFIG.talk.map(t=>`<li>${t}</li>`).join('')}</ol>
   <p class="verse">볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라 (요한계시록 3:20)</p>${btn('to:end',CONFIG.start+'으로 가기','go')}`,
- end:()=>`<h1 tabindex="-1">${CONFIG.closing}</h1>${back('talk')}`
+ end:()=>`<h1 tabindex="-1">${CONFIG.closing}</h1><a class="link go" href="${CONFIG.retreatUrl}" target="_blank" rel="noopener">동계수련회 홈페이지 보기</a>${back('talk')}`
 };
 const ro=w=>{const k=(w.charCodeAt(w.length-1)-0xAC00)%28;return k===0||k===8?'로':'으로'};
 const Q=[...M.flatMap(m=>[[m.church+' 도착',m.code,m.place],...(m.doneCode?[[m.church+' 미션 성공',m.doneCode,m.place]]:[])])];
