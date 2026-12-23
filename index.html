@@ -113,7 +113,7 @@ const robe=()=>{
   ${S.done[1]?`<g${f('m1')}><path d="M126 234q54 12 108 0l3 20q-57 12-114 0z" fill="#c8202f"/><path d="M125 241q55 12 110 0" stroke="#e9b63c" stroke-width="4" fill="none"/><path d="M168 250l-10 82 16 2 6-80zM186 252l6 66 15-2-9-66z" fill="#6d2f8e"/><path d="M158 326l16 2M191 311l15-2" stroke="#e9b63c" stroke-width="5"/></g>`:''}
   ${S.end?`<g${f('end')}><path d="M102 366q78 20 156 0l2 12q-80 20-160 0z" fill="#1f3fb0"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${108+i*18}" cy="${383+7*Math.sin(i*Math.PI/8)}" r="6" fill="${i%2?'#e9b63c':'#c8202f'}"/>`).join('')}</g>`:''}
   </svg>`};
-/* 그림 지도: 네이버 지도 배치를 따라 그림. 북쪽이 위, 1m = 9.7칸, 시설부 위치가 기준점 */
+/* 그림 지도: 담당자 약도(교육관·풋살장·교회·시설부)와 네이버 지도를 따라 그림. 북쪽이 위, 1m = 9.7칸, 시설부 위치가 기준점 */
 const MAP={at:[36.346122,127.353072],x:222,y:854,m:9.7};
 const metres=(a,b)=>[(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*111320];
 const dist=(a,b)=>Math.hypot(...metres(a,b));
@@ -127,14 +127,15 @@ const map=()=>{
   const [gx,gy]=goal?spotOf(goal):[0,0],w=name.length*36+44;
   return `<svg viewBox="20 480 880 1050" style="overflow:visible" preserveAspectRatio="xMidYMid meet" role="img" aria-label="교회와 교육관 그림 지도. 목적지는 ${name}">
   <path d="M-900 200H1900V1900H-900z" fill="#3f63d8"/>
-  <path d="M150 640Q150 556 214 552L900 778 1900 1108V1900H215L182 1460 148 1180 142 1045z" fill="#5f82ea"/>
-  <g fill="none" stroke-linejoin="round"><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M-900 150L220 513 1900 1068" stroke="#fbf8f0" stroke-width="74"/><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M220 513L1900 1068" stroke="#b9c6f3" stroke-width="5" stroke-dasharray="26 24"/></g>
-  ${tree(20,820)}${tree(12,1260)}${tree(850,690)}${tree(560,560)}
-  ${block([[252,573],[725,733],[707,782],[808,765],[878,1275],[740,1275],[689,863],[212,703]],46,'#fffdf7','#cdd6f5','#e9b63c')}
-  ${wins([212,703],[689,863],9,34,22)}${label(470,692,"교육관","#17204a")}
-  ${goal&&S.at==='hint'?block([[180,872],[262,872],[262,826],[180,826]],58,'#fffdf7','#cdd6f5','#6d2f8e')+wins([180,872],[262,872],2,50,16)+wins([180,872],[262,872],2,25,16):''}
-  ${block([[237,939],[666,886],[727,1373],[306,1425]],64,'#fffdf7','#cdd6f5','#c8202f')}
-  ${wins([306,1425],[727,1373],8,50,32)}<path d="M482 925v112M444 964h76" stroke="#fffdf7" stroke-width="18"/>${label(482,1130,'대전교회')}
+  <path d="M150 600Q150 522 214 517L1900 736V1900H215L182 1460 148 1180 142 1045z" fill="#5f82ea"/>
+  <g fill="none" stroke-linejoin="round"><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M-900 335L220 480 1900 698" stroke="#fbf8f0" stroke-width="74"/><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M220 480L1900 698" stroke="#b9c6f3" stroke-width="5" stroke-dasharray="26 24"/></g>
+  ${tree(20,820)}${tree(12,1260)}${tree(830,760)}${tree(850,1010)}${tree(820,1300)}
+  ${block([[225,560],[720,625],[706,760],[212,700]],46,'#fffdf7','#cdd6f5','#e9b63c')}${wins([212,700],[706,760],10,34,22)}${label(395,615,'교육관','#17204a')}
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"><path d="M350 775L665 812 660 915 345 880z" fill="#2f9e78"/><path d="M507 793L502 898M349 806L385 810 383 853 346 849M664 843L628 839 626 882 662 886"/><ellipse cx="505" cy="846" rx="28" ry="24"/></g>
+  <text x="505" y="858" font-size="36" font-weight="600" text-anchor="middle" fill="#fff" stroke="#1c6b50" stroke-width="8" paint-order="stroke">풋살장</text>
+  ${block([[160,790],[246,790],[246,862],[160,862]],58,'#fffdf7','#cdd6f5','#6d2f8e')}${wins([160,862],[246,862],2,50,16)}${wins([160,862],[246,862],2,25,16)}<text x="204" y="908" font-size="36" font-weight="600" text-anchor="middle" fill="#fff">시설부</text>
+  ${block([[262,1015],[302,985],[700,1000],[727,1362],[698,1392],[306,1425]],64,'#fffdf7','#cdd6f5','#c8202f')}
+  ${wins([306,1425],[698,1392],8,50,32)}<path d="M492 975v112M454 1014h76" stroke="#fffdf7" stroke-width="18"/>${label(492,1180,'대전교회')}
   ${goal?`<g transform="translate(${gx} ${gy})"><ellipse rx="26" ry="10" fill="#152c80" opacity=".5"/><g id="pin"><path d="M0 0C-12-26-34-40-34-66a34 34 0 0 1 68 0C34-40 12-26 0 0z" fill="#c8202f" stroke="#fff" stroke-width="6"/><circle cy="-66" r="12" fill="#fff"/><g transform="translate(${Math.max(0,20+w/2+12-gx)} -146)"><rect x="${-w/2}" y="-32" width="${w}" height="62" rx="16" fill="#fff"/><text y="13" font-size="36" font-weight="600" text-anchor="middle" fill="#c8202f">${name}</text></g></g></g>`:''}
   <g id="me" class="now" style="display:none"><circle id="ring" r="60" fill="#fff" opacity=".22"/><ellipse rx="30" ry="11" fill="#152c80" opacity=".55"/>
    <path d="M-11-4v-18M11-4v-18" stroke="#17204a" stroke-width="12" stroke-linecap="round"/><path d="M-17-74h34l15 58q-32 12-64 0z" fill="#fffdf7" stroke="#17204a" stroke-width="5" stroke-linejoin="round"/><path d="M-23-48h46" stroke="#c8202f" stroke-width="10"/><path d="M-17-70l-20 32M17-70l20 32" stroke="#17204a" stroke-width="8" stroke-linecap="round"/><circle cy="-94" r="23" fill="#f3c9a5" stroke="#17204a" stroke-width="5"/><path d="M-23-98a23 23 0 0 1 46 0q-22-12-46 0z" fill="#17204a"/></g></svg>`};
@@ -194,7 +195,7 @@ function put(xy,ring){ // 사람을 옮긴다. 직전 자리에서 새 자리로
 }
 function showMe(){
   if(geo.on){if(geo.pos)moveMe();showDist()}
-  else if(S.at==='nav'&&CONFIG.churchAt&&CONFIG.hallAt)put([spotOf(CONFIG.churchAt),spotOf(CONFIG.churchAt),[200,900],spotOf(CONFIG.hallAt)][Math.min(S.walk,3)],0);
+  else if(S.at==='nav'&&CONFIG.churchAt&&CONFIG.hallAt)put([spotOf(CONFIG.churchAt),spotOf(CONFIG.churchAt),[200,965],spotOf(CONFIG.hallAt)][Math.min(S.walk,3)],0);
 }
 function arrive(){S.end=true;fresh='end';go('talk')}
 function moveMe(){
