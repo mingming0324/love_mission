@@ -37,11 +37,6 @@ button:active,.btn:active{transform:scale(.98)}
 .place i{font-style:normal;font-size:15px;grid-column:2;grid-row:1/3}
 .place:disabled{border-color:var(--line);color:var(--soft);cursor:default}
 .place.ok{background:var(--blue);color:#fff;border-color:var(--blue)}
-ol.route{list-style:none;padding:0;margin-block:0 18px}
-.route button{display:flex;gap:14px;align-items:center;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px;color:var(--ink);font-weight:500}
-.route button::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--blue)}
-.route [aria-pressed=true]::before{background:var(--blue);box-shadow:inset 0 0 0 4px var(--linen)}
-.route [aria-pressed=true]{color:var(--soft)}
 label.f{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
 form{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px}form label{grid-column:1/3;margin:0!important}
 form button{width:auto}
@@ -53,27 +48,25 @@ input.code{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:.2e
 .qr{background:#fff;padding:10px;border-radius:12px;text-align:center}.qr svg{width:100%;max-width:320px;height:auto;display:block;margin:auto}
 .num{font-size:40px;font-weight:600;letter-spacing:.15em;line-height:1.3;margin:4px 0}
 .fresh{animation:in .7s ease-out}@keyframes in{from{opacity:0;transform:translateY(-14px)}}
-.v-nav .art,.v-hint .art,.v-final .art,.v-home .art{height:54vh;height:54dvh}
-#me{transition:transform .9s ease-out}#me.now{transition:none}#pin{animation:hop 1.4s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-14px)}}
+.v-hint .art,.v-final .art,.v-home .art{height:54vh;height:54dvh}
+#me{transition:transform .9s ease-out}#me.now{transition:none}.glow{opacity:.75;animation:glow 3.2s ease-in-out infinite}@keyframes glow{50%{opacity:.3}}
 .dist{font-size:22px;font-weight:600;color:var(--blue);margin-bottom:14px}
-@media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-nav .art,.v-hint .art,.v-final .art,.v-home .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
+@media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-hint .art,.v-final .art,.v-home .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"><main><h1>사랑부 토요교제</h1><p>불러오는 중이에요.</p></main></div>
 <script>
 /* ───────── 행사에 맞게 여기만 고치면 됩니다 ───────── */
 const CONFIG={
-  sample:false,           // 길 안내(route)를 실제 내용으로 바꾼 뒤 false 로
   staffPin:'1103',        // 담당자 화면 비밀번호
   // 좌표: 담당자 화면의 '이 자리 좌표 확인'에서 나온 값을 넣습니다. 예) [37.123456,127.123456]
-  churchAt:[36.345563,127.353051], // 교회 입구 [위도,경도]. 출발점이자 마지막 목적지
-  hallAt:[36.346260,127.353544],           // 교육관 입구 [위도,경도]. 넣으면 남은 거리와 자동 도착이 켜집니다
+  churchAt:[36.345563,127.353051], // 교회 입구 [위도,경도]. 출발점이자 마지막 도착점
   arriveMeters:15,        // 목적지에서 이 거리(m) 안에 들어와
   arriveSeconds:5,        // 이 시간(초) 동안 머물면 도착
-  route:['교회 입구에서 출발하기','교회 건물 옆을 따라 교육관 쪽으로 걷기','교육관 입구에 도착하기'],
   missions:[
     {church:'버가모 교회',title:'옷을 입고',place:'교육관 2층 초등부실',
      hint:'교육관 2층으로 올라가세요. 초등학생 친구들이 모이는 방을 찾아보세요.',
+     at:[36.346260,127.353544],near:'교육관에 도착했어요. 2층으로 올라가세요.',
      code:'2817',doneCode:'6352',
      ask:'어떤 옷을 입을까요?',picks:['말씀','기도','교제','전도'],
      task:p=>`‘${p}’의 거룩한 옷을 손을 쓰지 않고 입으세요.`,
@@ -87,7 +80,7 @@ const CONFIG={
      how:'함께한 사람이 모두 나오게 찍어 주세요.'}],
   start:'갈릴리 수양관',    // 교회 입구. 출발점이자 마지막 도착점
   final:{church:'라오디게아 교회',text:'대전교회 안으로 들어가세요.',near:'교회에 도착했어요. 안으로 들어가세요.',
-     pin:[572,1308],       // 그림 지도에서 핀 자리 (교회 지붕 위)
+     pin:[572,1308],       // 그림 지도에서 빛나는 자리 (교회 지붕 위)
      snack:true},          // 간식을 주지 않으면 false 로
   talk:['내가 고른 옷은 지금 나에게 왜 필요한가요?','즐겁게 헌신했던 순간을 하나 나눠 주세요.','이번 주에 함께 실천할 한 가지를 정해 보세요.']
 };
@@ -98,10 +91,10 @@ const CONFIG={
 <script>
 {
 const KEY='holy-mission-v1',app=document.getElementById('app'),M=CONFIG.missions;
-const blank=()=>({at:'start',name:'',m:0,walk:0,picks:[null,null],in:[false,false],done:[false,false],photo:'',end:false});
+const blank=()=>({at:'start',name:'',m:0,from:null,picks:[null,null],in:[false,false],done:[false,false],photo:'',end:false});
 let S=blank(),staff=false,tab=0,fresh='';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const note=on=>on?'<p class="small">지금은 예시 문구예요. 실제 장소에 맞게 바꿔 주세요.</p>':'';
+
 
 /* 그림: 미션을 마칠 때마다 옷이 완성된다 */
 const robe=()=>{
@@ -182,14 +175,15 @@ const ART=
  +[1180,1290].map((y,k)=>bush(208+k*14,y)).join('');
 const map=()=>{
   const goal=target(),name=goalName().replace(' 교회','');
-  const [gx,gy]=S.at==='final'?CONFIG.final.pin:goal?spotOf(goal):[0,0],w=name.length*36+44;
-  return `<svg viewBox="20 480 880 1050" style="overflow:visible" preserveAspectRatio="xMidYMid meet" role="img" aria-label="교회와 교육관 그림 지도. 목적지는 ${name}">
+  const [gx,gy]=S.at==='final'?CONFIG.final.pin:goal?spotOf(goal):[0,0];
+  return `<svg viewBox="20 480 880 1050" style="overflow:visible" preserveAspectRatio="xMidYMid meet" role="img" aria-label="교회 그림 지도. ${name} 쪽이 은은하게 빛납니다">
   <path d="M-900 200H1900V1900H-900z" fill="#3f63d8"/>
   <path d="M150 600Q150 522 214 517L1900 736V1900H215L182 1460 148 1180 142 1045z" fill="#5f82ea"/>
   <g fill="none" stroke-linejoin="round"><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M-900 335L220 480 1900 698" stroke="#fbf8f0" stroke-width="74"/><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M220 480L1900 698" stroke="#b9c6f3" stroke-width="5" stroke-dasharray="26 24"/></g>
   ${tree(20,820)}${tree(12,1260)}${tree(925,900)}${tree(790,1420)}${tree(870,1450)}
   ${ART}
-  ${goal?`<g transform="translate(${gx} ${gy})"><ellipse rx="26" ry="10" fill="#152c80" opacity=".5"/><g id="pin"><path d="M0 0C-12-26-34-40-34-66a34 34 0 0 1 68 0C34-40 12-26 0 0z" fill="#c8202f" stroke="#fff" stroke-width="6"/><circle cy="-66" r="12" fill="#fff"/><g transform="translate(${Math.max(0,20+w/2+12-gx)} -146)"><rect x="${-w/2}" y="-32" width="${w}" height="62" rx="16" fill="#fff"/><text y="13" font-size="36" font-weight="600" text-anchor="middle" fill="#c8202f">${name}</text></g></g></g>`:''}
+  <defs><radialGradient id="glow"><stop offset="0" stop-color="#fff6c2" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+  <circle class="glow" cx="${gx}" cy="${gy}" r="135" fill="url(#glow)"/>
   <g id="me" class="now" style="display:none"><circle id="ring" r="60" fill="#1f3fb0" opacity=".16"/><ellipse rx="30" ry="11" fill="#152c80" opacity=".55"/>
    <path d="M-11-4v-18M11-4v-18" stroke="#17204a" stroke-width="12" stroke-linecap="round"/><path d="M-17-74h34l15 58q-32 12-64 0z" fill="#fffdf7" stroke="#17204a" stroke-width="5" stroke-linejoin="round"/><path d="M-23-48h46" stroke="#c8202f" stroke-width="10"/><path d="M-17-70l-20 32M17-70l20 32" stroke="#17204a" stroke-width="8" stroke-linecap="round"/><circle cy="-94" r="23" fill="#f3c9a5" stroke="#17204a" stroke-width="5"/><path d="M-23-98a23 23 0 0 1 46 0q-22-12-46 0z" fill="#17204a"/>${S.name?`<text y="-132" font-size="34" font-weight="600" text-anchor="middle" fill="#17204a" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${esc(S.name)}</text>`:''}</g></svg>`};
 
@@ -204,13 +198,10 @@ const V={
  start:()=>`<h1 tabindex="-1">사랑부 토요교제</h1><p class="verse">주의 권능의 날에 주의 백성이 거룩한 옷을 입고 즐거이 헌신하니 (시편 110:3)</p>
   ${btn('to:name','출발하기','go')}${btn('staff','담당자 화면','quiet')}`,
  name:()=>`<h1 tabindex="-1">이름을 알려 주세요</h1><p><b>${CONFIG.start}</b>(교회 입구)에서 출발합니다.</p><form id="nameForm" class="name"><label class="f" for="nameIn">이름</label><input class="code" id="nameIn" maxlength="10" autocomplete="off" enterkeyhint="go" value="${esc(S.name)}"><button class="go">시작하기</button></form><p class="err" id="err" role="alert"></p>${back('start')}`,
- nav:()=>`<h1 tabindex="-1">교육관으로 가세요</h1>${geoBox('go')}<p>${geo.on?'위치가 잘 안 맞으면 지나온 곳을 눌러 주세요.':'위치를 켜지 않으려면 지나온 곳을 차례로 눌러 주세요.'}</p>
-  <ol class="route">${CONFIG.route.map((r,i)=>`<li><button type="button" data-a="walk:${i}" aria-pressed="${i<S.walk}">${r}</button></li>`).join('')}</ol>${note(CONFIG.sample)}
-  ${S.walk>=CONFIG.route.length?btn('to:hub','교육관 도착, 미션 고르기','go'):''}${back('name')}`,
- hub:()=>`<h1 tabindex="-1">${geo.arrived?'교육관 도착! 미션을 고르세요':S.done.some(Boolean)?'남은 미션으로 가세요':'미션을 고르세요'}</h1><p>두 미션을 모두 마치면 마지막 목적지가 열립니다.</p><div class="stack">
+ hub:()=>`<h1 tabindex="-1">${S.done.some(Boolean)?'남은 미션으로 가세요':'미션을 고르세요'}</h1><p>두 미션을 모두 마치면 마지막 목적지가 열립니다.</p><div class="stack">
   ${M.map((m,i)=>`<button type="button" class="place ${S.done[i]?'ok':''}" data-a="m:${i}" ${S.done[i]?'disabled':''}><b>${m.church}</b><span>미션 ${i+1}. ${m.title}</span><i>${S.done[i]?'완료':'선택'}</i></button>`).join('')}
-  <button type="button" class="place" disabled><b>마지막 목적지</b><span>미션 2개를 마치면 공개</span><i>잠김</i></button></div>${back('nav','길 안내 다시 보기')}`,
- hint:()=>`<h1 tabindex="-1">${M[S.m].church}로 가세요</h1><p class="hint">${M[S.m].hint}</p>${note(M[S.m].sample)}${M[S.m].at?geoBox(''):''}<p>도착하면 담당자의 QR을 찍어 주세요.</p>${verify('in','도착 QR 찍기')}${back('hub','다른 미션 고르기')}`,
+  <button type="button" class="place" disabled><b>마지막 목적지</b><span>미션 2개를 마치면 공개</span><i>잠김</i></button></div>${S.done.some(Boolean)?'':back('name')}`,
+ hint:()=>`<h1 tabindex="-1">${M[S.m].church}로 가세요</h1><p class="hint">${M[S.m].hint}</p><p>지도에서 은은하게 빛나는 곳으로 가 보세요.</p>${geoBox('')}<p>도착하면 담당자의 QR을 찍어 주세요.</p>${verify('in','도착 QR 찍기')}${back('hub','다른 미션 고르기')}`,
  pick:()=>`<h1 tabindex="-1">${M[S.m].ask}</h1><p>하나를 누르면 미션이 나옵니다.</p><div class="pick">${M[S.m].picks.map((p,i)=>btn('pick:'+i,p)).join('')}</div>${back('hub','미션 목록')}`,
  task:()=>{const m=M[S.m],p=m.picks[S.picks[S.m]];return `<h1 tabindex="-1">${m.task(p)}</h1><p>${m.how}</p>${
   m.doneCode?verify('done','성공 QR 찍기')
@@ -244,34 +235,36 @@ function steady(old,c,time){
 }
 const begin=(at,anchor)=>({at,shown:at,v:25,time:Date.now(),accuracy:5,far:0,anchor});
 /* 위치: 참가자가 '내 위치 켜기'를 누를 때만 사용 */
-const target=()=>S.at==='nav'?CONFIG.hallAt:S.at==='final'||S.at==='home'?CONFIG.churchAt:M[S.m].at;
-const goalName=()=>S.at==='hint'?M[S.m].church:S.at==='final'?CONFIG.final.church:S.at==='home'?CONFIG.start:'교육관';
+const origin=()=>S.at==='home'||S.from===null?CONFIG.churchAt:M[S.from].at; // 마지막으로 확인된 자리
+const target=()=>S.at==='final'||S.at==='home'?CONFIG.churchAt:M[S.m].at;
+const goalName=()=>S.at==='hint'?M[S.m].church:S.at==='final'?CONFIG.final.church:CONFIG.start;
 const gerr=t=>{const e=document.getElementById('gerr');if(e)e.textContent=t};
-const geo={on:false,screen:'',id:null,pos:null,arrived:false,got:false,near:'',timer:0,keep:null};
-const GEO_ERR={1:'위치 사용이 꺼져 있어요. 휴대폰과 브라우저 설정에서 위치를 허용하거나, 아래 단계를 눌러 진행해 주세요.',2:'지금 위치를 찾을 수 없어요. 하늘이 보이는 곳에서 다시 시도해 주세요.',3:'위치를 찾는 데 오래 걸리고 있어요. 하늘이 보이는 곳으로 나가 주세요.'};
+const geo={on:false,screen:'',id:null,pos:null,got:false,near:'',timer:0,keep:null};
+const GEO_ERR={1:'위치 사용이 꺼져 있어요. 휴대폰과 브라우저 설정에서 위치를 허용하거나, 힌트와 지도를 보고 찾아가 주세요.',2:'지금 위치를 찾을 수 없어요. 하늘이 보이는 곳에서 다시 시도해 주세요.',3:'위치를 찾는 데 오래 걸리고 있어요. 하늘이 보이는 곳으로 나가 주세요.'};
 function stopGeo(){if(geo.id!==null)navigator.geolocation.clearWatch(geo.id);clearTimeout(geo.timer);if(geo.got)geo.keep=geo.pos;Object.assign(geo,{on:false,id:null,pos:null,got:false,near:''})}
 function watch(ok,bad){
   if(!navigator.geolocation){bad({code:2});return null}
   return navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 }
 function startGeo(){
-  geo.on=true;geo.screen=S.at;geo.arrived=false;
-  // 처음 길 안내는 교회 입구에서, 그다음부터는 마지막 자리에서 이어서 시작한다
-  if(S.at==='nav'&&S.walk<=1&&CONFIG.churchAt)geo.pos=begin(CONFIG.churchAt,CONFIG.churchAt);
-  else if(geo.keep&&Date.now()-geo.keep.time<6e5)geo.pos={...geo.keep,anchor:null,v:geo.keep.v+100,far:0};
+  geo.on=true;geo.screen=S.at;
+  // 마지막 자리에서 이어서 시작하고, 없으면 확인된 자리(교회 입구나 방금 QR을 찍은 곳)에 고정한다
+  if(geo.keep&&Date.now()-geo.keep.time<6e5)geo.pos={...geo.keep,v:geo.keep.v+100,far:0};
+  else geo.pos=begin(origin(),S.at==='home'?null:origin());
   draw(false);
   geo.id=watch(p=>{geo.got=true;geo.pos=steady(geo.pos,p.coords,p.timestamp);moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.got)gerr(GEO_ERR[e.code]||GEO_ERR[2])});
 }
 let last=null;
 function put(xy,ring){ // 사람을 옮긴다. 직전 자리에서 새 자리로 부드럽게 걷는다
   const me=document.getElementById('me');if(!me)return;
+  xy=[Math.min(860,Math.max(60,xy[0])),Math.min(1500,Math.max(610,xy[1]))];
   const to=`translate(${xy[0]}px,${xy[1]}px)`;
   if(me.style.display==='none'){me.style.display='';me.style.transform=last||to;me.getBoundingClientRect();me.classList.remove('now')}
   me.style.transform=last=to;document.getElementById('ring').setAttribute('r',Math.min(130,ring*MAP.m));
 }
 function showMe(){
   if(geo.on){if(geo.pos)moveMe();showDist()}
-  else if(S.at==='nav'&&CONFIG.churchAt&&CONFIG.hallAt)put([spotOf(CONFIG.churchAt),spotOf(CONFIG.churchAt),[214,965],spotOf(CONFIG.hallAt)][Math.min(S.walk,3)],0);
+  else if(document.getElementById('me'))put(spotOf(geo.keep?geo.keep.shown:origin()),0);
 }
 function arrive(){S.end=true;fresh='end';go('talk')}
 function moveMe(){
@@ -287,8 +280,7 @@ function moveMe(){
 }
 function here(){ // 목적지 근처에 충분히 머물렀다
   if(!geo.on||geo.near!=='wait')return;
-  geo.near='here';navigator.vibrate?.(200);
-  if(S.at==='nav'){S.walk=CONFIG.route.length;geo.arrived=true;go('hub')}else showDist();
+  geo.near='here';navigator.vibrate?.(200);showDist();
 }
 function showDist(){
   const e=document.getElementById('dist');if(!e)return;let t='내 위치를 찾는 중이에요.';const to=target();
@@ -303,9 +295,9 @@ function where(){
   spot=watch(p=>{const c=document.getElementById('coord');if(c)c.textContent=`${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)} (오차 약 ${Math.round(p.coords.accuracy)}m)`},x=>{e.textContent='';err(GEO_ERR[x.code]||GEO_ERR[2])});
 }
 function draw(move=true){
-  const at=staff?'staff':S.at;if(geo.on&&at!==geo.screen)stopGeo();if(at!=='staff')stopSpot();if(at!=='hub')geo.arrived=false;
+  const at=staff?'staff':S.at;if(geo.on&&at!==geo.screen)stopGeo();if(at!=='staff')stopSpot();
   app.className="v-"+at;
-  app.innerHTML=`<div class="art">${at==='nav'||at==='hint'&&M[S.m].at||at==='final'||at==='home'?map():at==='start'||at==='name'?friends():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
+  app.innerHTML=`<div class="art">${at==='hint'||at==='final'||at==='home'?map():at==='start'||at==='name'?friends():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
   showMe();
   if(move){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
   fresh='';if(!staff)save();
@@ -315,7 +307,7 @@ const err=t=>{const e=document.getElementById('err');if(e)e.textContent=t};
 function finish(){S.done[S.m]=true;fresh='m'+S.m;go(S.done.every(Boolean)?'final':'hub')}
 function check(v,kind){
   const m=M[S.m],want=kind==='in'?m.code:m.doneCode;v=String(v).trim();
-  if(v===want){if(kind==='in'){S.in[S.m]=true;go('pick')}else finish();return}
+  if(v===want){if(kind==='in'){S.in[S.m]=true;S.from=S.m;stopGeo();geo.keep=null;go('pick')}else finish();return}
   err(Q.some(q=>q[1]===v)?'다른 단계의 QR이에요. 장소와 담당자를 확인해 주세요.':'맞지 않는 번호예요. 다시 확인해 주세요.');
 }
 async function toCanvas(file,max){
@@ -332,7 +324,6 @@ async function readQR(file){
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const[a,x]=b.dataset.a.split(':');
   if(a==='to')go(x);
-  else if(a==='walk'){const i=+x;S.walk=i<S.walk?i:i+1;draw(false);app.querySelector(`[data-a="walk:${i}"]`).focus({preventScroll:true})}
   else if(a==='m'){S.m=+x;go(!S.in[S.m]?'hint':S.picks[S.m]===null?'pick':'task')}
   else if(a==='pick'){S.picks[S.m]=+x;go('task')}
   else if(a==='finish')finish();
@@ -346,7 +337,7 @@ app.addEventListener('click',e=>{
 });
 app.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='pinForm'){if(document.getElementById('staffIn').value===CONFIG.staffPin){staff='open';draw()}else err('비밀번호가 맞지 않아요.')}
-  else if(e.target.id==='nameForm'){const v=document.getElementById('nameIn').value.trim();if(v){S.name=v;go('nav')}else{err('이름을 적어 주세요.');document.getElementById('nameIn').focus()}}
+  else if(e.target.id==='nameForm'){const v=document.getElementById('nameIn').value.trim();if(v){S.name=v;go('hub')}else{err('이름을 적어 주세요.');document.getElementById('nameIn').focus()}}
   else check(document.getElementById('codeIn').value,e.target.dataset.kind)});
 app.addEventListener('change',async e=>{
   const f=e.target.files?.[0];if(!f)return;const kind=document.getElementById('codeForm')?.dataset.kind,id=e.target.id;e.target.value='';
