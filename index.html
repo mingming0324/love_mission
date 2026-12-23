@@ -27,6 +27,7 @@ button:active,.btn:active{transform:scale(.98)}
 .stack>*+*{margin-top:10px}
 :focus-visible,.btn:focus-within{outline:3px solid var(--gold);outline-offset:3px}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
+.tiny{width:auto;min-height:44px;border:0;padding:8px 12px;font-size:14px;font-weight:500;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .pick button{min-height:104px;font:600 26px Hahmlet,serif;background:var(--blue);color:#fff}
 .pick button:nth-child(2){background:var(--purple);border-color:var(--purple)}
@@ -201,7 +202,7 @@ const V={
   <button type="button" class="place" disabled><b>마지막 목적지</b><span>미션 2개를 마치면 공개</span><i>잠김</i></button></div>${S.done.some(Boolean)?'':back('name')}`,
  hint:()=>`<h1 tabindex="-1">${M[S.m].church}로 가세요</h1>${S.hint[S.m]
   ?`<h2>힌트</h2><p class="hint" id="clue">${M[S.m].hint}</p>${geo.on?geoBox(''):''}<p>장소를 찾으면 담당자의 QR을 찍어 주세요.</p>${verify('in','도착 QR 찍기')}`
-  :`<p>지도에서 은은하게 빛나는 곳으로 가 보세요. 도착하면 힌트가 나타나요.</p>${geoBox('go')}${btn('clue','도착했는데 힌트가 안 나와요')}`}`,
+  :`<p>지도에서 은은하게 빛나는 곳으로 가 보세요. 도착하면 힌트가 나타나요.</p>${geoBox('go')}${btn('clue','힌트가 안 나와요','tiny')}`}`,
  pick:()=>`<h1 tabindex="-1">${M[S.m].ask}</h1><p>하나를 누르면 미션이 나옵니다.</p><div class="pick">${M[S.m].picks.map((p,i)=>btn('pick:'+i,p)).join('')}</div>`,
  task:()=>{const m=M[S.m],p=m.picks[S.picks[S.m]];return `<h1 tabindex="-1">${m.task(p)}</h1><p>${m.how}</p>${
   m.doneCode?verify('done','성공 QR 찍기')
