@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>거룩한 옷을 입고 즐거이 헌신하자</title>
-<meta name="description" content="교육관으로 걸어가 두 가지 미션을 하고 함께 교제하는 모바일 미션 투어">
+<title>사랑부 토요교제</title>
+<meta name="description" content="거룩한 옷을 입고 즐거이 헌신하자. 교육관으로 걸어가 두 가지 미션을 하고 함께 교제하는 모바일 미션 투어">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light;--blue:#1f3fb0;--deep:#152c80;--sky:#3f63d8;--linen:#fbf8f0;--ink:#17204a;--soft:#535b80;--red:#c8202f;--gold:#e9b63c;--purple:#6d2f8e;--line:#d5d5e2}
@@ -11,7 +11,9 @@ body{margin:0;background:var(--blue);color:var(--ink);font:17px/1.6 "IBM Plex Sa
 #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .art{flex:0 0 auto;height:36vh;height:36dvh;min-height:210px;display:grid;grid-template:100%/100%;place-items:end center;overflow:hidden}
 .art>svg{height:100%;width:100%;display:block}
-.v-start .art{height:46vh;height:46dvh}.v-staff .art{display:none}h1:focus-visible{outline:0}
+.v-start .art{height:50vh;height:50dvh}.theme{font:600 21px/1.4 Hahmlet,'Nanum Myeongjo',serif;color:var(--red);margin-bottom:10px}.v-start h1{margin-bottom:4px}
+.hop{animation:joy 1.8s ease-in-out infinite}@keyframes joy{50%{transform:translateY(-7px)}}
+.v-staff .art{display:none}h1:focus-visible{outline:0}
 main{flex:1;background:var(--linen);padding:26px 22px 32px}
 main>*{max-width:480px;margin-inline:auto}
 h1,h2{font-family:Hahmlet,"Nanum Myeongjo",serif;line-height:1.25;margin-block:0 12px;text-wrap:balance}
@@ -57,7 +59,7 @@ input.code{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:.2e
 @media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-nav .art,.v-hint .art,.v-final .art,.v-home .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="app"><main><h1>거룩한 옷을 입고 즐거이 헌신하자</h1><p>불러오는 중이에요.</p></main></div>
+<div id="app"><main><h1>사랑부 토요교제</h1><p>불러오는 중이에요.</p></main></div>
 <script>
 /* ───────── 행사에 맞게 여기만 고치면 됩니다 ───────── */
 const CONFIG={
@@ -122,6 +124,34 @@ const dist=(a,b)=>Math.hypot(...metres(a,b));
 const spotOf=at=>{const[e,n]=metres(MAP.at,at);return[MAP.x+e*MAP.m,MAP.y-n*MAP.m]};
 const tree=(x,y)=>`<path d="M${x} ${y}v-20" stroke="#152c80" stroke-width="7"/><circle cx="${x}" cy="${y-38}" r="25" fill="#2f9e78"/>`;
 /* 건물 그림: 주보 표지의 모습(흰 종탑, 유리벽, 벽돌 현관, 바깥 계단, 줄창 교육관)을 단순하게 */
+const friends=()=>{
+  const O='stroke="#17204a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',K='#17204a';
+  const hair=[ // 머리 모양
+    c=>`<path d="M-28-140a28 28 0 0 1 56 0q-10-14-24-15-18 0-32 15z" fill="${c}"/>`,
+    c=>`<path d="M-29-138a29 29 0 0 1 58 0q-8-16-29-17-21 1-29 17z" fill="${c}"/>`,
+    c=>`<path d="M-28-142a28 26 0 0 1 56 0q-14-8-28-8t-28 8z" fill="${c}"/>`,
+    c=>`<circle cy="-173" r="12" fill="${c}"/><path d="M-28-140a28 28 0 0 1 56 0q-20-4-30-16-8 12-26 16z" fill="${c}"/>`,
+    c=>`<path d="M-28-140a28 28 0 0 1 56 0q-12-14-28-14t-28 14z" fill="${c}"/>`];
+  const back=[()=>'',c=>`<path d="M-31-140a31 31 0 0 1 62 0v30q-31 12-62 0z" fill="${c}"/>`,()=>'',()=>'',c=>[[-25,-150],[25,-150],[-14,-166],[14,-166],[0,-170],[-29,-136],[29,-136]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="${c}"/>`).join('')];
+  const one=(x,y,k,h,c,skin,col,l,rr,more,d)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse rx="42" ry="9" fill="#152c80" opacity=".45"/><g class="hop" style="animation-delay:-${d}s">
+   <path d="M-12-6v-10M12-6v-10" stroke="${K}" stroke-width="15" stroke-linecap="round"/>
+   ${[l,rr].map((p,i)=>{const a=i?14:-14;return `<path d="M${a}-100L${p}" stroke="${K}" stroke-width="24" stroke-linecap="round"/><circle cx="${p[0]*1.16}" cy="${p[1]-(p[1]<-120?9:0)}" r="9" fill="${skin}" ${O}/><path d="M${a}-100L${p}" stroke="#fffdf7" stroke-width="16" stroke-linecap="round"/>`}).join('')}
+   <path d="M-19-111Q0-102 19-111L39-15Q0 0-39-15z" fill="#fffdf7" ${O}/><path d="M-35-27Q0-13 35-27L37-19Q0-5-37-19z" fill="${col}"/><path d="M-10-50l-5 28M12-50l5 27" stroke="#c9cee6" stroke-width="3" stroke-linecap="round"/>
+   <path d="M-27-74Q0-65 27-74L30-61Q0-52-30-61z" fill="${col}"/><path d="M4-58l-3 28 10 1 3-29z" fill="${col}"/>${more||''}
+   ${back[h](c)}<circle cy="-136" r="27" fill="${skin}" ${O}/>${hair[h](c)}
+   <path d="M-13-135q4-5 8 0M5-135q4-5 8 0" fill="none" ${O} style="stroke-width:3.5"/><path d="M-9-126h18q-1 11-9 11t-9-11z" fill="#c8202f"/><circle cx="-18" cy="-126" r="4.5" fill="#f08f7a" opacity=".7"/><circle cx="18" cy="-126" r="4.5" fill="#f08f7a" opacity=".7"/></g></g>`;
+  const plate=`<rect x="-14" y="-102" width="28" height="25" rx="3" fill="#e9b63c"/>${['#c8202f','#fffdf7','#2f9e78','#6d2f8e','#3f63d8','#e27a2c'].map((c,i)=>`<rect x="${-11+i%3*8}" y="${-98+(i/3|0)*9}" width="6" height="7" rx="1.5" fill="${c}"/>`).join('')}`;
+  return `<svg viewBox="0 0 400 390" style="overflow:visible" preserveAspectRatio="xMidYMax meet" role="img" aria-label="흰 옷을 입은 사랑부 친구들이 손을 잡고 기뻐하는 모습">
+  <path d="M-900-600h2200v1300h-2200z" fill="#1f3fb0"/><g fill="#3f63d8" opacity=".55">${Array.from({length:13},(_,i)=>`<path d="M200 262L190-420h20z" transform="rotate(${-90+i*15} 200 262)" />`).join('')}</g>
+  <circle cx="200" cy="222" r="168" fill="#3f63d8"/><circle cx="200" cy="222" r="136" fill="#e9b63c"/><circle cx="200" cy="222" r="104" fill="#f6d57c"/>
+  <path d="M192 62h16v24h20v15h-20v44h-16v-44h-20V86h20z" fill="#fffdf7" stroke="#c98f1c" stroke-width="3"/>
+  <path d="M-900 330Q-200 250 60 292T400 282 1300 330V900H-900z" fill="#5f82ea"/><path d="M-900 380Q0 300 200 322T1300 380V900H-900z" fill="#2f9e78"/>
+  ${[[22,352],[62,378],[128,384],[262,382],[338,376],[380,350]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle cx="-5" r="5" fill="#fff"/><circle cx="5" r="5" fill="#fff"/><circle cy="-5" r="5" fill="#fff"/><circle cy="5" r="5" fill="#fff"/><circle r="4" fill="${i%2?'#e9b63c':'#c8202f'}"/></g>`).join('')}
+  ${one(48,356,.86,0,'#3a2a22','#f3c9a5','#1f3fb0',[-36,-150],[39,-106],'',0)}
+  ${one(352,356,.86,4,'#2a1d1a','#e5b48c','#6d2f8e',[-39,-106],[36,-150],'',.5)}
+  ${one(122,364,.95,1,K,'#f6d3b3','#c8202f',[-40,-104],[38,-112],'',.9)}
+  ${one(278,364,.95,3,'#5a3422','#f3c9a5','#2f9e78',[-38,-112],[40,-104],'',1.3)}
+  ${one(200,372,1.06,2,'#2b2b3a','#f0c39c','#c98f1c',[-36,-106],[36,-106],plate,.3)}</svg>`};
 const G='#2f63c9',W='#fffdf7',C='#f5ead2',D='#d9d3c6',B='#b9533f',N='#17204a';
 const quad=(p,f)=>`<path d="M${p.join('L')}z" fill="${f}"/>`;
 const ribbon=(x1,y1,x2,y2,h,n)=>quad([[x1,y1],[x2,y2],[x2,y2+h],[x1,y1+h]],G)+`<path d="${Array.from({length:n-1},(_,i)=>{const t=(i+1)/n;return `M${x1+(x2-x1)*t} ${y1+(y2-y1)*t}v${h}`}).join('')}" stroke="${W}" stroke-width="4"/>`;
@@ -168,7 +198,7 @@ const verify=(kind,label)=>`<label class="btn go">${label}<input type="file" id=
   <form id="codeForm" data-kind="${kind}"><label class="f" for="codeIn">또는 인증번호 입력</label><input class="code" id="codeIn" inputmode="numeric" maxlength="4" autocomplete="off"><button>확인</button></form><p class="err" id="err" role="alert"></p>`;
 
 const V={
- start:()=>`<h1 tabindex="-1">거룩한 옷을 입고 즐거이 헌신하자</h1><p class="verse">주의 권능의 날에 주의 백성이 거룩한 옷을 입고 즐거이 헌신하니 (시편 110:3)</p><p><b>${CONFIG.start}</b>(교회 입구)에서 출발합니다.</p>
+ start:()=>`<h1 tabindex="-1">사랑부 토요교제</h1><p class="theme">거룩한 옷을 입고 즐거이 헌신하자</p><p class="verse">주의 권능의 날에 주의 백성이 거룩한 옷을 입고 즐거이 헌신하니 (시편 110:3)</p><p><b>${CONFIG.start}</b>(교회 입구)에서 출발합니다.</p>
   ${btn('to:nav','출발하기','go')}${btn('staff','담당자 화면','quiet')}`,
  nav:()=>`<h1 tabindex="-1">교육관으로 가세요</h1>${geoBox('go')}<p>${geo.on?'위치가 잘 안 맞으면 지나온 곳을 눌러 주세요.':'위치를 켜지 않으려면 지나온 곳을 차례로 눌러 주세요.'}</p>
   <ol class="route">${CONFIG.route.map((r,i)=>`<li><button type="button" data-a="walk:${i}" aria-pressed="${i<S.walk}">${r}</button></li>`).join('')}</ol>${note(CONFIG.sample)}
@@ -247,7 +277,7 @@ function where(){
 function draw(move=true){
   const at=staff?'staff':S.at;if(geo.on&&at!==geo.screen)stopGeo();if(at!=='staff')stopSpot();if(at!=='hub')geo.arrived=false;
   app.className="v-"+at;
-  app.innerHTML=`<div class="art">${at==='nav'||at==='hint'&&M[S.m].at||at==='final'||at==='home'?map():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
+  app.innerHTML=`<div class="art">${at==='nav'||at==='hint'&&M[S.m].at||at==='final'||at==='home'?map():at==='start'?friends():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
   showMe();
   if(move){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
   fresh='';if(!staff)save();
