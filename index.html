@@ -196,13 +196,13 @@ const V={
  start:()=>`<h1 tabindex="-1">사랑부 토요교제</h1><p class="verse">주의 권능의 날에 주의 백성이 거룩한 옷을 입고 즐거이 헌신하니 (시편 110:3)</p>
   ${btn('to:name','출발하기','go')}${btn('staff','담당자 화면','quiet')}`,
  name:()=>`<h1 tabindex="-1">이름을 알려 주세요</h1><p><b>${CONFIG.start}</b>(교회 입구)에서 출발합니다.</p><form id="nameForm" class="name"><label class="f" for="nameIn">이름</label><input class="code" id="nameIn" maxlength="10" autocomplete="off" enterkeyhint="go" value="${esc(S.name)}"><button class="go">시작하기</button></form><p class="err" id="err" role="alert"></p>${back('start')}`,
- hub:()=>`<h1 tabindex="-1">${S.done.some(Boolean)?'남은 미션으로 가세요':'미션을 고르세요'}</h1><p>두 미션을 모두 마치면 마지막 목적지가 열립니다.</p><div class="stack">
+ hub:()=>`<h1 tabindex="-1">${S.done.some(Boolean)?'남은 미션으로 가세요':'미션을 고르세요'}</h1><p>${S.done.some(Boolean)?'이 미션까지 마치면 마지막 목적지가 열려요.':'하나를 고르면 그 미션을 마칠 때까지 바꿀 수 없어요.'}</p><div class="stack">
   ${M.map((m,i)=>`<button type="button" class="place ${S.done[i]?'ok':''}" data-a="m:${i}" ${S.done[i]?'disabled':''}><b>${m.church}</b><span>미션 ${i+1}. ${m.title}</span><i>${S.done[i]?'완료':'선택'}</i></button>`).join('')}
   <button type="button" class="place" disabled><b>마지막 목적지</b><span>미션 2개를 마치면 공개</span><i>잠김</i></button></div>${S.done.some(Boolean)?'':back('name')}`,
  hint:()=>`<h1 tabindex="-1">${M[S.m].church}로 가세요</h1>${S.hint[S.m]
   ?`<h2>힌트</h2><p class="hint" id="clue">${M[S.m].hint}</p>${geo.on?geoBox(''):''}<p>장소를 찾으면 담당자의 QR을 찍어 주세요.</p>${verify('in','도착 QR 찍기')}`
-  :`<p>지도에서 은은하게 빛나는 곳으로 가 보세요. 도착하면 힌트가 나타나요.</p>${geoBox('go')}${btn('clue','도착했는데 힌트가 안 나와요')}`}${back('hub','다른 미션 고르기')}`,
- pick:()=>`<h1 tabindex="-1">${M[S.m].ask}</h1><p>하나를 누르면 미션이 나옵니다.</p><div class="pick">${M[S.m].picks.map((p,i)=>btn('pick:'+i,p)).join('')}</div>${back('hub','미션 목록')}`,
+  :`<p>지도에서 은은하게 빛나는 곳으로 가 보세요. 도착하면 힌트가 나타나요.</p>${geoBox('go')}${btn('clue','도착했는데 힌트가 안 나와요')}`}`,
+ pick:()=>`<h1 tabindex="-1">${M[S.m].ask}</h1><p>하나를 누르면 미션이 나옵니다.</p><div class="pick">${M[S.m].picks.map((p,i)=>btn('pick:'+i,p)).join('')}</div>`,
  task:()=>{const m=M[S.m],p=m.picks[S.picks[S.m]];return `<h1 tabindex="-1">${m.task(p)}</h1><p>${m.how}</p>${
   m.doneCode?verify('done','성공 QR 찍기')
   :S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">${btn('finish','이 사진으로 완료','go')}<label class="btn" style="margin-top:10px">다시 찍기<input type="file" id="pic" accept="image/*"></label>`
