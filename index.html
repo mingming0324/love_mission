@@ -219,7 +219,7 @@ const Q=[...M.flatMap(m=>[[m.church+' 도착',m.code,m.place],...(m.doneCode?[[m
 function staffView(){
   if(staff==='pin')return `<h1 tabindex="-1">담당자 화면</h1><p>담당자 비밀번호를 입력해 주세요.</p><form id="pinForm"><label class="f" for="staffIn">비밀번호</label><input class="code" id="staffIn" inputmode="numeric" maxlength="8" autocomplete="off"><button>열기</button></form><p class="err" id="err" role="alert"></p>${btn('leave','참가자 화면으로','quiet')}`;
   let svg='';if(self.qrcode){const q=qrcode(0,'M');q.addData(Q[tab][1]);q.make();svg=q.createSvgTag({cellSize:8,margin:32,scalable:true})}
-  return `<h1 tabindex="-1">${Q[tab][0]}</h1><p><b>${Q[tab][2]}</b> 담당자용입니다. 이 화면을 참가자에게 보여주세요.</p><div class="qr">${svg}<p class="num">${Q[tab][1]}</p></div><h2 style="margin-top:24px">다른 QR 보기</h2><div class="tabs">${Q.map((q,i)=>`<button type="button" data-a="tab:${i}" aria-pressed="${i===tab}">${q[0]}</button>`).join('')}</div>${btn('leave','참가자 화면으로')}<h2 style="margin-top:28px">행사 준비</h2><p class="small">교회 입구와 교육관 입구에 직접 서서 눌러 주세요.</p>${btn('where','이 자리 좌표 확인')}<p id="coord" class="dist" style="user-select:all;margin-top:12px"></p><p class="err" id="err" role="alert"></p>${btn('reset','이 휴대폰 진행 기록 지우기','quiet')}`;
+  return `<h1 tabindex="-1">${Q[tab][0]}</h1><p><b>${Q[tab][2]}</b> 담당자용입니다. 이 화면을 참가자에게 보여주세요.</p><div class="qr">${svg}<p class="num">${Q[tab][1]}</p></div><h2 style="margin-top:24px">다른 QR 보기</h2><div class="tabs">${Q.map((q,i)=>`<button type="button" data-a="tab:${i}" aria-pressed="${i===tab}">${q[0]}</button>`).join('')}</div>${btn('leave','참가자 화면으로')}<h2 style="margin-top:28px">행사 준비</h2><p class="small">교회 입구와 교육관 입구에 직접 서서 눌러 주세요.</p>${btn('where','이 자리 좌표 확인')}<p id="coord" class="dist" style="user-select:all;margin-top:12px"></p><p class="err" id="err" role="alert"></p>${btn('reset','처음부터 다시 하기','quiet')}`;
 }
 /* GPS 보정: 걷는 중에는 바로 따라가고, 서 있을 때는 흔들림을 무시한다 */
 function steady(old,c,time){
@@ -304,7 +304,7 @@ function where(){
 function draw(move=true){
   const at=staff?'staff':S.at;if(geo.on&&at!==geo.screen)stopGeo();if(at!=='staff')stopSpot();
   app.className="v-"+at;
-  app.innerHTML=`<div class="art">${at==='hint'||at==='final'||at==='home'?map():at==='start'||at==='name'?friends():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
+  app.innerHTML=`<div class="art">${at==='hint'||at==='final'||at==='home'?map():at==='start'||at==='name'?friends():robe()}</div><main>${staff?staffView():V[S.at]()+(at==='start'||at==='name'?'':btn('reset','처음부터 다시 하기','quiet'))}</main>`;
   showMe();
   if(move){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
   fresh='';if(!staff)save();
@@ -341,7 +341,8 @@ app.addEventListener('click',e=>{
   else if(a==='staff'){staff='pin';draw()}
   else if(a==='tab'){tab=+x;draw()}
   else if(a==='leave'){staff=false;draw()}
-  else if(a==='reset'){if(b.dataset.sure){S=blank();staff=false;draw()}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 지워집니다'}}
+  else if(a==='reset'){if(b.dataset.sure){stopGeo();geo.keep=null;last=null;fresh='';S=blank();staff=false;draw()}
+    else{const old=b.textContent;b.dataset.sure=1;b.textContent='한 번 더 누르면 모두 지워져요';b.className='go';setTimeout(()=>{delete b.dataset.sure;b.textContent=old;b.className='quiet'},5000)}}
 });
 app.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='pinForm'){if(document.getElementById('staffIn').value===CONFIG.staffPin){staff='open';draw()}else err('비밀번호가 맞지 않아요.')}
