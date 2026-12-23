@@ -194,7 +194,7 @@ const map=()=>{
 
 const btn=(act,text,cls='')=>`<button type="button" class="${cls}" data-a="${act}">${text}</button>`;
 const back=(to,t='뒤로')=>btn('to:'+to,t,'quiet');
-const geoBox=cls=>(geo.on?'<p class="dist" id="dist" aria-live="polite"></p>':btn('geo','내 위치 켜기',cls)+'<p class="small" style="margin-top:10px">위치는 이 휴대폰에서만 쓰이고 저장되지 않아요.</p>')+'<p class="err" id="gerr" role="alert"></p>';
+const geoBox=cls=>(geo.on?'<p class="dist" id="dist" aria-live="polite"></p><p class="small" id="weak" hidden>지금은 위치 신호가 약해요. 건물 밖으로 나가면 더 정확해져요.</p>':btn('geo','내 위치 켜기',cls)+'<p class="small" style="margin-top:10px">위치는 이 휴대폰에서만 쓰이고 저장되지 않아요.</p>')+'<p class="err" id="gerr" role="alert"></p>';
 const verify=(kind,label)=>`<label class="btn go">${label}<input type="file" id="qr" accept="image/*" capture="environment"></label>
   <form id="codeForm" data-kind="${kind}"><label class="f" for="codeIn">또는 인증번호 입력</label><input class="code" id="codeIn" inputmode="numeric" maxlength="4" autocomplete="off"><button>확인</button></form><p class="err" id="err" role="alert"></p>`;
 
@@ -229,6 +229,17 @@ function staffView(){
   let svg='';if(self.qrcode){const q=qrcode(0,'M');q.addData(Q[tab][1]);q.make();svg=q.createSvgTag({cellSize:8,margin:32,scalable:true})}
   return `<h1 tabindex="-1">${Q[tab][0]}</h1><p><b>${Q[tab][2]}</b> 담당자용입니다. 이 화면을 참가자에게 보여주세요.</p><div class="qr">${svg}<p class="num">${Q[tab][1]}</p></div><h2 style="margin-top:24px">다른 QR 보기</h2><div class="tabs">${Q.map((q,i)=>`<button type="button" data-a="tab:${i}" aria-pressed="${i===tab}">${q[0]}</button>`).join('')}</div>${btn('leave','참가자 화면으로')}<h2 style="margin-top:28px">행사 준비</h2><p class="small">교회 입구와 교육관 입구에 직접 서서 눌러 주세요.</p>${btn('where','이 자리 좌표 확인')}<p id="coord" class="dist" style="user-select:all;margin-top:12px"></p><p class="err" id="err" role="alert"></p>${btn('reset','이 휴대폰 진행 기록 지우기','quiet')}`;
 }
+/* GPS 흔들림 보정: 오차가 큰 신호일수록 조금만 반영하고, 확실히 움직였을 때만 캐릭터를 옮긴다 */
+function steady(old,c,time){
+  const now=[c.latitude,c.longitude],acc=Math.max(3,c.accuracy);
+  if(!old)return{at:now,shown:now,v:acc*acc,time,accuracy:acc,far:0};
+  const s={...old,time},dt=Math.min(10,Math.max(.2,(time-old.time)/1000)),gap=dist(old.at,now);
+  if(gap>40+acc){if(++s.far<2)return s;return{...steady(null,c,time)}} // 갑자기 멀리 튄 값은 두 번 이어질 때만 믿는다
+  s.far=0;s.v=old.v+dt*2;const k=s.v/(s.v+acc*acc);s.v*=1-k;
+  s.at=[old.at[0]+(now[0]-old.at[0])*k,old.at[1]+(now[1]-old.at[1])*k];s.accuracy=old.accuracy+(acc-old.accuracy)*.3;
+  if(dist(s.shown,s.at)>4+s.accuracy*.6)s.shown=s.at;
+  return s;
+}
 /* 위치: 참가자가 '내 위치 켜기'를 누를 때만 사용 */
 const target=()=>S.at==='nav'?CONFIG.hallAt:S.at==='final'||S.at==='home'?CONFIG.churchAt:M[S.m].at;
 const goalName=()=>S.at==='hint'?M[S.m].church:S.at==='final'?CONFIG.final.church:S.at==='home'?CONFIG.start:'교육관';
@@ -242,14 +253,14 @@ function watch(ok,bad){
 }
 function startGeo(){
   geo.on=true;geo.screen=S.at;geo.arrived=false;draw(false);
-  geo.id=watch(p=>{geo.pos=p.coords;moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.pos)gerr(GEO_ERR[e.code]||GEO_ERR[2])});
+  geo.id=watch(p=>{geo.pos=steady(geo.pos,p.coords,p.timestamp);moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.pos)gerr(GEO_ERR[e.code]||GEO_ERR[2])});
 }
 let last=null;
 function put(xy,ring){ // 사람을 옮긴다. 직전 자리에서 새 자리로 부드럽게 걷는다
   const me=document.getElementById('me');if(!me)return;
   const to=`translate(${xy[0]}px,${xy[1]}px)`;
   if(me.style.display==='none'){me.style.display='';me.style.transform=last||to;me.getBoundingClientRect();me.classList.remove('now')}
-  me.style.transform=last=to;document.getElementById('ring').setAttribute('r',Math.min(260,ring*MAP.m));
+  me.style.transform=last=to;document.getElementById('ring').setAttribute('r',Math.min(130,ring*MAP.m));
 }
 function showMe(){
   if(geo.on){if(geo.pos)moveMe();showDist()}
@@ -258,16 +269,17 @@ function showMe(){
 function arrive(){S.end=true;fresh='end';go('talk')}
 function moveMe(){
   if(!geo.on)return;
-  const at=[geo.pos.latitude,geo.pos.longitude],to=target(),[x,y]=spotOf(at);gerr('');
+  const at=geo.pos.shown,to=target(),[x,y]=spotOf(at);gerr('');
+  const weak=document.getElementById('weak');if(weak)weak.hidden=geo.pos.accuracy<=20;
   const cx=Math.min(860,Math.max(60,x)),cy=Math.min(1500,Math.max(610,y));
   geo.off=Math.hypot(x-cx,y-cy)>10*MAP.m;put([cx,cy],geo.off?0:geo.pos.accuracy);showDist();
-  if(S.at==='nav'&&to&&geo.pos.accuracy<=50&&dist(at,to)<=CONFIG.arriveMeters){
+  if(S.at==='nav'&&to&&geo.pos.accuracy<=50&&dist(geo.pos.at,to)<=CONFIG.arriveMeters){
     navigator.vibrate?.(200);S.walk=CONFIG.route.length;geo.arrived=true;go('hub');
   }
 }
 function showDist(){
   const e=document.getElementById('dist');if(!e)return;let t='내 위치를 찾는 중이에요.';const to=target();
-  if(geo.pos&&to){const d=dist([geo.pos.latitude,geo.pos.longitude],to),near=S.at==='hint'?M[S.m].near:S.at==='final'?CONFIG.final.near:S.at==='home'?'거의 다 왔어요.':'';
+  if(geo.pos&&to){const d=dist(geo.pos.shown,to),near=S.at==='hint'?M[S.m].near:S.at==='final'?CONFIG.final.near:S.at==='home'?'거의 다 왔어요.':'';
     t=near&&d<=CONFIG.arriveMeters&&geo.pos.accuracy<=50?near:(geo.off?'지도 밖에 있어요. ':'')+goalName()+'까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}
   if(e.textContent!==t)e.textContent=t;
 }
