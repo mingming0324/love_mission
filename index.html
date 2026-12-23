@@ -124,6 +124,7 @@ const dist=(a,b)=>Math.hypot(...metres(a,b));
 const spotOf=at=>{const[e,n]=metres(MAP.at,at);return[MAP.x+e*MAP.m,MAP.y-n*MAP.m]};
 const tree=(x,y)=>`<path d="M${x} ${y}v-20" stroke="#152c80" stroke-width="7"/><circle cx="${x}" cy="${y-38}" r="25" fill="#2f9e78"/>`;
 /* 건물 그림: 주보 표지의 모습(흰 종탑, 유리벽, 벽돌 현관, 바깥 계단, 줄창 교육관)을 단순하게 */
+const heart=(x,y,k,c,a=0)=>`<path transform="translate(${x} ${y}) rotate(${a}) scale(${k})" d="M0 130C-150 35-165-45-130-95-95-140-25-130 0-72 25-130 95-140 130-95 165-45 150 35 0 130z" fill="${c}"/>`;
 const friends=()=>{
   const O='stroke="#17204a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',K='#17204a';
   const hair=[ // 머리 모양
@@ -133,7 +134,7 @@ const friends=()=>{
     c=>`<circle cy="-173" r="12" fill="${c}"/><path d="M-28-140a28 28 0 0 1 56 0q-20-4-30-16-8 12-26 16z" fill="${c}"/>`,
     c=>`<path d="M-28-140a28 28 0 0 1 56 0q-12-14-28-14t-28 14z" fill="${c}"/>`];
   const back=[()=>'',c=>`<path d="M-31-140a31 31 0 0 1 62 0v30q-31 12-62 0z" fill="${c}"/>`,()=>'',()=>'',c=>[[-25,-150],[25,-150],[-14,-166],[14,-166],[0,-170],[-29,-136],[29,-136]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="${c}"/>`).join('')];
-  const one=(x,y,k,h,c,skin,col,l,rr,more,d)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse rx="42" ry="9" fill="#152c80" opacity=".45"/><g class="hop" style="animation-delay:-${d}s">
+  const one=(x,y,k,h,c,skin,col,l,rr,more,d)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse rx="42" ry="9" fill="#8f2450" opacity=".4"/><g class="hop" style="animation-delay:-${d}s">
    <path d="M-12-6v-10M12-6v-10" stroke="${K}" stroke-width="15" stroke-linecap="round"/>
    ${[l,rr].map((p,i)=>{const a=i?14:-14;return `<path d="M${a}-100L${p}" stroke="${K}" stroke-width="24" stroke-linecap="round"/><circle cx="${p[0]*1.16}" cy="${p[1]-(p[1]<-120?9:0)}" r="9" fill="${skin}" ${O}/><path d="M${a}-100L${p}" stroke="#fffdf7" stroke-width="16" stroke-linecap="round"/>`}).join('')}
    <path d="M-19-111Q0-102 19-111L39-15Q0 0-39-15z" fill="#fffdf7" ${O}/><path d="M-35-27Q0-13 35-27L37-19Q0-5-37-19z" fill="${col}"/><path d="M-10-50l-5 28M12-50l5 27" stroke="#c9cee6" stroke-width="3" stroke-linecap="round"/>
@@ -142,10 +143,10 @@ const friends=()=>{
    <path d="M-13-135q4-5 8 0M5-135q4-5 8 0" fill="none" ${O} style="stroke-width:3.5"/><path d="M-9-126h18q-1 11-9 11t-9-11z" fill="#c8202f"/><circle cx="-18" cy="-126" r="4.5" fill="#f08f7a" opacity=".7"/><circle cx="18" cy="-126" r="4.5" fill="#f08f7a" opacity=".7"/></g></g>`;
   const plate=`<rect x="-14" y="-102" width="28" height="25" rx="3" fill="#e9b63c"/>${['#c8202f','#fffdf7','#2f9e78','#6d2f8e','#3f63d8','#e27a2c'].map((c,i)=>`<rect x="${-11+i%3*8}" y="${-98+(i/3|0)*9}" width="6" height="7" rx="1.5" fill="${c}"/>`).join('')}`;
   return `<svg viewBox="0 0 400 390" style="overflow:visible" preserveAspectRatio="xMidYMax meet" role="img" aria-label="흰 옷을 입은 사랑부 친구들이 손을 잡고 기뻐하는 모습">
-  <path d="M-900-600h2200v1300h-2200z" fill="#1f3fb0"/><g fill="#3f63d8" opacity=".55">${Array.from({length:13},(_,i)=>`<path d="M200 262L190-420h20z" transform="rotate(${-90+i*15} 200 262)" />`).join('')}</g>
-  <circle cx="200" cy="222" r="168" fill="#3f63d8"/><circle cx="200" cy="222" r="136" fill="#e9b63c"/><circle cx="200" cy="222" r="104" fill="#f6d57c"/>
-  <path d="M192 62h16v24h20v15h-20v44h-16v-44h-20V86h20z" fill="#fffdf7" stroke="#c98f1c" stroke-width="3"/>
-  <path d="M-900 330Q-200 250 60 292T400 282 1300 330V900H-900z" fill="#5f82ea"/><path d="M-900 380Q0 300 200 322T1300 380V900H-900z" fill="#2f9e78"/>
+  <path d="M-900-600h2200v1300h-2200z" fill="#f9b4c8"/><g fill="#fcd0dc">${Array.from({length:13},(_,i)=>`<path d="M200 262L188-620h24z" transform="rotate(${-90+i*15} 200 262)"/>`).join('')}</g>
+  ${heart(200,186,1.28,'#fff0f4')}${heart(200,186,1.12,'#ee5f86')}${heart(200,182,.86,'#f78aa6')}
+  ${[[38,64,.13,'#e23d6b',-14],[86,22,.09,'#fff',10],[362,58,.14,'#e23d6b',14],[318,16,.09,'#fff',-10],[16,150,.08,'#fff',-8],[386,146,.09,'#fff',12],[200,40,.09,'#e23d6b',0]].map(([x,y,k,c,a],i)=>`<g class="hop" style="animation-delay:-${i*.4}s">${heart(x,y,k,c,a)}</g>`).join('')}
+  <path d="M-900 330Q-200 250 60 292T400 282 1300 330V900H-900z" fill="#f58fae"/><path d="M-900 380Q0 300 200 322T1300 380V900H-900z" fill="#e56a90"/>
   ${[[22,352],[62,378],[128,384],[262,382],[338,376],[380,350]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle cx="-5" r="5" fill="#fff"/><circle cx="5" r="5" fill="#fff"/><circle cy="-5" r="5" fill="#fff"/><circle cy="5" r="5" fill="#fff"/><circle r="4" fill="${i%2?'#e9b63c':'#c8202f'}"/></g>`).join('')}
   ${one(48,356,.86,0,'#3a2a22','#f3c9a5','#1f3fb0',[-36,-150],[39,-106],'',0)}
   ${one(352,356,.86,4,'#2a1d1a','#e5b48c','#6d2f8e',[-39,-106],[36,-150],'',.5)}
