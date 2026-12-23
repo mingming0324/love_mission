@@ -101,7 +101,7 @@ const MAP={at:[36.346122,127.353072],x:222,y:854,m:9.7};
 const metres=(a,b)=>[(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*111320];
 const dist=(a,b)=>Math.hypot(...metres(a,b));
 const spotOf=at=>{const[e,n]=metres(MAP.at,at);return[MAP.x+e*MAP.m,MAP.y-n*MAP.m]};
-const tree=(x,y)=>`<path d="M${x} ${y}v-20" stroke="#7a4a2a" stroke-width="7"/><circle cx="${x}" cy="${y-38}" r="25" fill="#2f9e78"/>`;
+const tree=(x,y)=>`<path d="M${x} ${y}v-20" stroke="#152c80" stroke-width="7"/><circle cx="${x}" cy="${y-38}" r="25" fill="#2f9e78"/>`;
 /* 건물 그림: 주보 표지의 모습(흰 종탑, 유리벽, 벽돌 현관, 바깥 계단, 줄창 교육관)을 단순하게 */
 const heart=(x,y,k,c,a=0)=>`<path transform="translate(${x} ${y}) rotate(${a}) scale(${k})" d="M0 130C-150 35-165-45-130-95-95-140-25-130 0-72 25-130 95-140 130-95 165-45 150 35 0 130z" fill="${c}"/>`;
 const person=(()=>{ // 흰 옷을 입은 친구 한 명
@@ -204,14 +204,14 @@ const map=()=>{
   const goal=target(),name=goalName().replace(' 교회','');
   const [gx,gy]=S.at==='final'?CONFIG.final.pin:goal?spotOf(goal):[0,0];
   return `<svg viewBox="20 480 880 1050" style="overflow:visible" preserveAspectRatio="xMidYMid meet" role="img" aria-label="교회 그림 지도. ${name} 쪽이 은은하게 빛납니다">
-  <path d="M-900 200H1900V1900H-900z" fill="#f28fae"/>
-  <path d="M150 600Q150 522 214 517L1900 736V1900H215L182 1460 148 1180 142 1045z" fill="#f7aec3"/>
-  <g fill="none" stroke-linejoin="round"><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M-900 335L220 480 1900 698" stroke="#fbf8f0" stroke-width="74"/><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M220 480L1900 698" stroke="#f0a3ba" stroke-width="5" stroke-dasharray="26 24"/></g>
+  <path d="M-900 200H1900V1900H-900z" fill="#3f63d8"/>
+  <path d="M150 600Q150 522 214 517L1900 736V1900H215L182 1460 148 1180 142 1045z" fill="#5f82ea"/>
+  <g fill="none" stroke-linejoin="round"><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M-900 335L220 480 1900 698" stroke="#fbf8f0" stroke-width="74"/><path d="M113 100V600L106 1045 113 1180 145 1460 200 1900M220 480L1900 698" stroke="#b9c6f3" stroke-width="5" stroke-dasharray="26 24"/></g>
   ${tree(20,820)}${tree(12,1260)}${tree(925,900)}${tree(790,1420)}${tree(870,1450)}
   ${ART}
   <defs><radialGradient id="glow"><stop offset="0" stop-color="#fffbd1" stop-opacity="1"/><stop offset=".35" stop-color="#ffe04a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe04a" stop-opacity="0"/></radialGradient></defs>
   <circle class="glow" cx="${gx}" cy="${gy}" r="135" fill="url(#glow)"/>
-  <g id="me" class="now" style="display:none"><circle id="ring" r="60" fill="#d3224f" opacity=".14"/>${person(0,0,.8,3,'#5a3422','#f3c9a5','#c8202f',[-36,-66],[36,-66],S.done[0]?plate:'',0)}${S.name?`<text y="-150" font-size="34" font-weight="600" text-anchor="middle" fill="#17204a" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${esc(S.name)}</text>`:''}</g></svg>`};
+  <g id="me" class="now" style="display:none"><circle id="ring" r="60" fill="#1f3fb0" opacity=".16"/>${person(0,0,.8,3,'#5a3422','#f3c9a5','#c8202f',[-36,-66],[36,-66],S.done[0]?plate:'',0)}${S.name?`<text y="-150" font-size="34" font-weight="600" text-anchor="middle" fill="#17204a" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${esc(S.name)}</text>`:''}</g></svg>`};
 
 const btn=(act,text,cls='')=>`<button type="button" class="${cls}" data-a="${act}">${text}</button>`;
 const back=(to,t='뒤로')=>btn('to:'+to,t,'quiet');
