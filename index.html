@@ -48,10 +48,10 @@ input.code{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:.2e
 .tabs{display:grid;gap:8px;margin-bottom:18px}.tabs [aria-pressed=true]{background:var(--blue);color:#fff}
 .qr{background:#fff;padding:10px;border-radius:12px;text-align:center}.qr svg{width:100%;max-width:320px;height:auto;display:block;margin:auto}
 .num{font-size:40px;font-weight:600;letter-spacing:.15em;line-height:1.3;margin:4px 0}
-.v-hint .art,.v-final .art,.v-home .art{height:54vh;height:54dvh}
-.v-hint .hop,.v-final .hop,.v-home .hop{animation:none}#me{transition:transform 1s linear}#me.now{transition:none}.glow{opacity:.75;animation:glow 3.2s ease-in-out infinite}@keyframes glow{50%{opacity:.3}}
+.v-hint .art,.v-final .art{height:54vh;height:54dvh}
+.v-hint .hop,.v-final .hop{animation:none}#me{transition:transform 1s linear}#me.now{transition:none}.glow{opacity:.75;animation:glow 3.2s ease-in-out infinite}@keyframes glow{50%{opacity:.3}}
 .dist{font-size:22px;font-weight:600;color:var(--blue);margin-bottom:14px}
-@media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-hint .art,.v-final .art,.v-home .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
+@media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-hint .art,.v-final .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"><main><h1>사랑부 토요교제</h1><p>불러오는 중이에요.</p></main></div>
@@ -60,7 +60,7 @@ input.code{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:.2e
 const CONFIG={
   staffPin:'1103',        // 담당자 화면 비밀번호
   // 좌표: 담당자 화면의 '이 자리 좌표 확인'에서 나온 값을 넣습니다. 예) [37.123456,127.123456]
-  churchAt:[36.345563,127.353051], // 교회 입구 [위도,경도]. 출발점이자 마지막 도착점
+  churchAt:[36.345563,127.353051], // 교회 입구 [위도,경도]. 출발점이자 라오디게아 기준점
   arriveMeters:15,        // 목적지에서 이 거리(m) 안에 들어와
   arriveSeconds:5,        // 이 시간(초) 동안 머물면 도착
   missions:[
@@ -78,10 +78,11 @@ const CONFIG={
      ask:'무엇으로 헌신할까요?',picks:['헌금','봉사','섬김','기도'],
      task:p=>`‘${p}’의 기쁨을 담아 활짝 웃는 사진을 찍으세요.`,
      how:'함께한 사람이 모두 나오게 찍어 주세요.'}],
-  start:'갈릴리 수양관',    // 교회 입구. 출발점이자 마지막 도착점
+  start:'갈릴리 수양관',    // 출발 장소(교회 입구) 이름이자 마지막 버튼 이름
   final:{church:'라오디게아 교회',text:'대전교회 안으로 들어가세요.',near:'교회에 도착했어요. 안으로 들어가세요.',
      pin:[572,1308],       // 그림 지도에서 빛나는 자리 (교회 지붕 위)
      snack:true},          // 간식을 주지 않으면 false 로
+  closing:'동계수련에 함께해요~', // 마지막 화면 문구
   talk:['내가 고른 옷은 지금 나에게 왜 필요한가요?','즐겁게 헌신했던 순간을 하나 나눠 주세요.','이번 주에 함께 실천할 한 가지를 정해 보세요.']
 };
 /* ─────────────────────────────────────────────── */
@@ -122,6 +123,7 @@ const person=(()=>{ // 흰 옷을 입은 친구 한 명
    ${hmm?`<circle cx="-9" cy="-138" r="3.6" fill="${K}"/><circle cx="9" cy="-138" r="3.6" fill="${K}"/><path d="M-14-148l8-3M14-150l-8-3" stroke="${K}" stroke-width="3" stroke-linecap="round"/><ellipse cx="2" cy="-121" rx="5" ry="4" fill="#c8202f"/>`:`<path d="M-13-135q4-5 8 0M5-135q4-5 8 0" fill="none" ${O} style="stroke-width:3.5"/><path d="M-9-126h18q-1 11-9 11t-9-11z" fill="#c8202f"/>`}<circle cx="-18" cy="-126" r="4.5" fill="#f08f7a" opacity=".7"/><circle cx="18" cy="-126" r="4.5" fill="#f08f7a" opacity=".7"/></g></g>`;
   return one})();
 const plate=`<rect x="-14" y="-102" width="28" height="25" rx="3" fill="#e9b63c"/>${['#c8202f','#fffdf7','#2f9e78','#6d2f8e','#3f63d8','#e27a2c'].map((c,i)=>`<rect x="${-11+i%3*8}" y="${-98+(i/3|0)*9}" width="6" height="7" rx="1.5" fill="${c}"/>`).join('')}`;
+const confetti=()=>Array.from({length:34},(_,i)=>`<rect x="${(i*73)%400}" y="${(i*47)%190}" width="9" height="14" rx="2" fill="${['#1f3fb0','#e9b63c','#2f9e78','#fff','#c8202f','#6d2f8e'][i%6]}" transform="rotate(${i*37} ${(i*73)%400} ${(i*47)%190})"/>`).join('');
 const pink=()=>`<path d="M-900-600h2200v1300h-2200z" fill="#f9b4c8"/><g fill="#fcd0dc">${Array.from({length:13},(_,i)=>`<path d="M200 262L188-620h24z" transform="rotate(${-90+i*15} 200 262)"/>`).join('')}</g>`;
 const friends=party=>{
   const one=person,K='#17204a';
@@ -129,14 +131,14 @@ const friends=party=>{
   ${pink()}
   ${heart(200,186,1.28,'#fff0f4')}${heart(200,186,1.12,'#ee5f86')}${heart(200,182,.86,'#f78aa6')}
   ${[[38,64,.13,'#e23d6b',-14],[86,22,.09,'#fff',10],[362,58,.14,'#e23d6b',14],[318,16,.09,'#fff',-10],[16,150,.08,'#fff',-8],[386,146,.09,'#fff',12],[200,40,.09,'#e23d6b',0]].map(([x,y,k,c,a],i)=>`<g class="hop" style="animation-delay:-${i*.4}s">${heart(x,y,k,c,a)}</g>`).join('')}
-  <path d="M-900 330Q-200 250 60 292T400 282 1300 330V900H-900z" fill="#f58fae"/><path d="M-900 380Q0 300 200 322T1300 380V900H-900z" fill="#e56a90"/>
+  <path d="M-900 330Q-200 250 60 292T400 282 1300 330V900H-900z" fill="${party?'#ffe3ec':'#f58fae'}"/><path d="M-900 380Q0 300 200 322T1300 380V900H-900z" fill="${party?'#fff':'#e56a90'}"/>
   ${[[22,352],[62,378],[128,384],[262,382],[338,376],[380,350]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle cx="-5" r="5" fill="#fff"/><circle cx="5" r="5" fill="#fff"/><circle cy="-5" r="5" fill="#fff"/><circle cy="5" r="5" fill="#fff"/><circle r="4" fill="${i%2?'#e9b63c':'#c8202f'}"/></g>`).join('')}
   ${one(48,356,.86,0,'#3a2a22','#f3c9a5','#1f3fb0',[-36,-150],party?[34,-146]:[39,-106],party?plate:'',0)}
   ${one(352,356,.86,4,'#2a1d1a','#e5b48c','#6d2f8e',party?[-34,-146]:[-39,-106],[36,-150],party?plate:'',.5)}
   ${one(122,364,.95,1,K,'#f6d3b3','#c8202f',party?[-34,-148]:[-40,-104],party?[34,-148]:[38,-112],party?plate:'',.9)}
   ${one(278,364,.95,3,'#5a3422','#f3c9a5','#2f9e78',party?[-34,-148]:[-38,-112],party?[34,-148]:[40,-104],party?plate:'',1.3)}
   ${one(200,372,1.06,2,'#2b2b3a','#f0c39c','#c98f1c',party?[-34,-150]:[-36,-106],party?[34,-150]:[36,-106],plate,.3)}
-  ${party?Array.from({length:34},(_,i)=>`<rect x="${(i*73)%400}" y="${(i*47)%190}" width="9" height="14" rx="2" fill="${['#1f3fb0','#e9b63c','#2f9e78','#fff','#c8202f','#6d2f8e'][i%6]}" transform="rotate(${i*37} ${(i*73)%400} ${(i*47)%190})"/>`).join(''):''}</svg>`};
+  ${party?Array.from({length:38},(_,i)=>{const x=(i*83)%440-20,y=(i*53)%330-10,k=.6+i%4*.25;return i%3?`<circle cx="${x}" cy="${y}" r="${2.5+i%3*1.4}" fill="#fff"/>`:`<g class="hop" style="animation-delay:-${i%7*.3}s"><path d="M-9 0h18M-4.5-7.8l9 15.6M4.5-7.8l-9 15.6" transform="translate(${x} ${y}) scale(${k})" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`}).join(''):''}</svg>`};
 const robeOf=c=>`<path d="M-15-34Q0-26 15-34L45-12 33 9 20-3 28 42Q0 52-28 42L-20-3-33 9-45-12z" fill="#fff" stroke="#17204a" stroke-width="4.5" stroke-linejoin="round"/><path d="M-20 4Q0 10 20 4l2 11Q0 21-22 15z" fill="${c}"/><path d="M4 16l-2 20 8 1 2-22z" fill="${c}"/><path d="M-27 32Q0 42 27 32l1 8Q0 50-28 40z" fill="${c}"/>`;
 const ask=(x,y,k,d=0)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="hop" style="animation-delay:-${d}s"><path d="M-10 22l10 14 10-14z" fill="#fff"/><circle r="27" fill="#fff"/><text y="12" font-size="35" font-weight="600" text-anchor="middle" fill="#e23d6b">?</text></g></g>`;
 const scene=(label,inner)=>`<svg viewBox="0 0 400 296" style="overflow:visible" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${label}">${pink()}${[[20,30,.08,'#e23d6b',-12],[380,30,.08,'#e23d6b',12],[14,150,.07,'#fff',-10],[388,156,.07,'#fff',10]].map(([x,y,k,c,a],i)=>`<g class="hop" style="animation-delay:-${i*.4}s">${heart(x,y,k,c,a)}</g>`).join('')}
@@ -159,8 +161,8 @@ const offer=()=>scene('헌금, 봉사, 섬김, 기도 가운데 무엇을 할지
 /* 웃는 사진 */
 const photo=()=>scene('활짝 웃으며 함께 사진을 찍는 친구들',`<g transform="rotate(-3 200 140)"><rect x="72" y="16" width="256" height="238" rx="10" fill="#b83c63" opacity=".3" transform="translate(6 8)"/><rect x="72" y="16" width="256" height="238" rx="10" fill="#fffdf7"/><clipPath id="ph"><rect x="88" y="32" width="224" height="174"/></clipPath><g clip-path="url(#ph)"><rect x="88" y="32" width="224" height="174" fill="#ffd66e"/>${heart(200,104,.62,'#ffe9ae')}${P[0](134,258,1,[-34,-150],[36,-106],.2)}${P[2](266,258,1,[-36,-106],[34,-150],.9)}${P[1](200,268,1.1,[-34,-108],[34,-108],.5)}</g>${heart(200,230,.1,'#e23d6b')}<path d="M104 68V48h20M296 68V48h-20M104 170v20h20M296 170v20h-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><path class="hop" d="M336 18l7 20 20 7-20 7-7 20-7-20-20-7 20-7z" fill="#fff"/><path class="hop" style="animation-delay:-.9s" d="M54 188l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff"/>`);
 /* 교제: 한 상에 둘러앉아 */
-const table=()=>scene('한 상에 둘러앉아 함께 나누는 친구들',P[0](64,262,.94,[-34,-148],[36,-92],0)+P[3](154,250,.94,[-36,-96],[36,-96],.5)+P[1](246,250,.94,[-36,-96],[36,-96],1)+P[2](336,262,.94,[-36,-92],[34,-148],1.4)+`<path d="M4 226h392l22 90H-18z" fill="#fff" stroke="#17204a" stroke-width="4"/><path d="M4 226q24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0z" fill="#ef6f93"/><ellipse cx="200" cy="222" rx="204" ry="22" fill="#fffdf7" stroke="#17204a" stroke-width="4"/>${CONFIG.final.snack?`<path d="M168 214v-26q32-12 64 0v26q-32 12-64 0z" fill="#f7a1ba" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/><path d="M168 190q32 12 64 0-32-14-64 0z" fill="#fff" stroke="#17204a" stroke-width="4"/>${heart(200,176,.08,'#e23d6b')}${[[104,216],[120,220],[112,209]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#d99a52" stroke="#17204a" stroke-width="3"/>`).join('')}${[[62,'#ffb03b'],[268,'#ffb03b'],[338,'#8fc3ff']].map(([x,c])=>`<path d="M${x-9} 198h18l-3 26h-12z" fill="${c}" stroke="#17204a" stroke-width="3.5" stroke-linejoin="round"/>`).join('')}<circle cx="300" cy="216" r="10" fill="#e23d3d" stroke="#17204a" stroke-width="3"/>`:heart(200,206,.14,'#e23d6b')}`);
-const art=at=>at==='hint'||at==='final'||at==='home'?map():at==='hub'?choosing():at==='pick'?(S.m?offer():closet()):at==='task'?(S.m?photo():wear()):at==='talk'?table():friends(at==='end');
+const table=()=>scene('한 상에 둘러앉아 함께 나누는 친구들',confetti()+P[0](64,262,.94,[-34,-148],[36,-92],0)+P[3](154,250,.94,[-36,-96],[36,-96],.5)+P[1](246,250,.94,[-36,-96],[36,-96],1)+P[2](336,262,.94,[-36,-92],[34,-148],1.4)+`<path d="M4 226h392l22 90H-18z" fill="#fff" stroke="#17204a" stroke-width="4"/><path d="M4 226q24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0 24 26 49 0z" fill="#ef6f93"/><ellipse cx="200" cy="222" rx="204" ry="22" fill="#fffdf7" stroke="#17204a" stroke-width="4"/>${CONFIG.final.snack?`<path d="M168 214v-26q32-12 64 0v26q-32 12-64 0z" fill="#f7a1ba" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/><path d="M168 190q32 12 64 0-32-14-64 0z" fill="#fff" stroke="#17204a" stroke-width="4"/>${heart(200,176,.08,'#e23d6b')}${[[104,216],[120,220],[112,209]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#d99a52" stroke="#17204a" stroke-width="3"/>`).join('')}${[[62,'#ffb03b'],[268,'#ffb03b'],[338,'#8fc3ff']].map(([x,c])=>`<path d="M${x-9} 198h18l-3 26h-12z" fill="${c}" stroke="#17204a" stroke-width="3.5" stroke-linejoin="round"/>`).join('')}<circle cx="300" cy="216" r="10" fill="#e23d3d" stroke="#17204a" stroke-width="3"/>`:heart(200,206,.14,'#e23d6b')}`);
+const art=at=>at==='hint'||at==='final'?map():at==='hub'?choosing():at==='pick'?(S.m?offer():closet()):at==='task'?(S.m?photo():wear()):at==='talk'?table():friends(at==='end');
 /* 미션 고르기 그림: 1번 옷 카드, 2번 헌신(웃는 하트) 카드. 마친 카드는 흐려지고 체크가 붙는다 */
 const choosing=()=>{
   const card=(x,a,i,icon,c)=>`<g transform="translate(${x} 104) rotate(${a})" ${S.done[i]?'opacity=".6"':`data-a="m:${i}" style="cursor:pointer"`}><g class="${S.done[i]?'':'hop'}" style="animation-delay:-${i*.9}s">
@@ -236,11 +238,10 @@ const V={
   :S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">${btn('finish','이 사진으로 완료','go')}<label class="btn" style="margin-top:10px">다시 찍기<input type="file" id="pic" accept="image/*"></label>`
   :`<label class="btn go">웃는 사진 찍기<input type="file" id="pic" accept="image/*"></label><p class="small" style="margin-top:12px">사진은 이 휴대폰에만 남고 어디에도 전송되지 않아요.</p>`}<p class="err" id="${m.doneCode?'err2':'err'}" role="alert"></p>${back('pick','다시 고르기')}`},
  final:()=>`<h1 tabindex="-1">${CONFIG.final.church}로 가시오</h1><p class="hint">${CONFIG.final.text}</p><p>미션 2개를 모두 마쳤습니다.${CONFIG.final.snack?' 간식이 기다리고 있어요.':''}</p>${geoBox('')}${btn('arrive','도착했어요','go')}`,
- talk:()=>`<h1 tabindex="-1">${CONFIG.final.snack?'간식을 먹으며 교제해요':'이제 함께 교제해요'}</h1><p class="verse">볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라 (요한계시록 3:20)</p>
-  <h2>함께 나눌 이야기</h2><ol class="talk">${CONFIG.talk.map(t=>`<li>${t}</li>`).join('')}</ol>${btn('to:home',CONFIG.start+'으로 가기','go')}`,
- home:()=>`<h1 tabindex="-1">${CONFIG.start}으로 가세요</h1><p class="hint">처음 출발했던 교회 입구로 돌아가세요.</p>${geoBox('')}${btn('to:end','도착했어요','go')}${back('talk')}`,
- end:()=>`<h1 tabindex="-1">${S.name?esc(S.name)+' 님, ':''}모두 마쳤어요!</h1><p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 즐거이 헌신했습니다.</p>
-  ${S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">`:''}${back('talk','나눔 질문 다시 보기')}`
+ talk:()=>`<h1 tabindex="-1">${CONFIG.final.snack?'간식을 먹으며 교제해요':'이제 함께 교제해요'}</h1><h2>${S.name?esc(S.name)+' 님, ':''}모두 마쳤어요!</h2><p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 즐거이 헌신했습니다.</p>
+  ${S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">`:''}<h2>함께 나눌 이야기</h2><ol class="talk">${CONFIG.talk.map(t=>`<li>${t}</li>`).join('')}</ol>
+  <p class="verse">볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라 (요한계시록 3:20)</p>${btn('to:end',CONFIG.start+'으로 가기','go')}`,
+ end:()=>`<h1 tabindex="-1">${CONFIG.closing}</h1>${back('talk')}`
 };
 const ro=w=>{const k=(w.charCodeAt(w.length-1)-0xAC00)%28;return k===0||k===8?'로':'으로'};
 const Q=[...M.flatMap(m=>[[m.church+' 도착',m.code,m.place],...(m.doneCode?[[m.church+' 미션 성공',m.doneCode,m.place]]:[])])];
@@ -268,9 +269,9 @@ function steady(old,c,time){
 }
 const begin=(at,anchor)=>({at,shown:at,v:25,time:Date.now(),accuracy:5,far:0,anchor});
 /* 위치: 참가자가 '내 위치 켜기'를 누를 때만 사용 */
-const origin=()=>S.at==='home'||S.from===null?CONFIG.churchAt:M[S.from].at; // 마지막으로 확인된 자리
-const target=()=>S.at==='final'||S.at==='home'?CONFIG.churchAt:M[S.m].at;
-const goalName=()=>S.at==='hint'?M[S.m].church:S.at==='final'?CONFIG.final.church:CONFIG.start;
+const origin=()=>S.from===null?CONFIG.churchAt:M[S.from].at; // 마지막으로 확인된 자리
+const target=()=>S.at==='final'?CONFIG.churchAt:M[S.m].at;
+const goalName=()=>S.at==='hint'?M[S.m].church:CONFIG.final.church;
 const gerr=t=>{const e=document.getElementById('gerr');if(e)e.textContent=t};
 const geo={on:false,screen:'',id:null,pos:null,got:false,near:'',timer:0,keep:null};
 const GEO_ERR={1:'위치 사용이 꺼져 있어요. 휴대폰과 브라우저 설정에서 위치를 허용하거나, 힌트와 지도를 보고 찾아가 주세요.',2:'지금 위치를 찾을 수 없어요. 하늘이 보이는 곳에서 다시 시도해 주세요.',3:'위치를 찾는 데 오래 걸리고 있어요. 하늘이 보이는 곳으로 나가 주세요.'};
@@ -283,7 +284,7 @@ function startGeo(){
   geo.on=true;geo.screen=S.at;
   // 마지막 자리에서 이어서 시작하고, 없으면 확인된 자리(교회 입구나 방금 QR을 찍은 곳)에 고정한다
   if(geo.keep&&Date.now()-geo.keep.time<6e5)geo.pos={...geo.keep,v:geo.keep.v+100,far:0};
-  else geo.pos=begin(origin(),S.at==='home'?null:origin());
+  else geo.pos=begin(origin(),origin());
   draw(false);
   geo.id=watch(p=>{geo.got=true;geo.pos=steady(geo.pos,p.coords,p.timestamp);moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.got)gerr(GEO_ERR[e.code]||GEO_ERR[2])});
 }
@@ -319,7 +320,7 @@ function here(){ // 목적지 근처에 충분히 머물렀다
 }
 function showDist(){
   const e=document.getElementById('dist');if(!e)return;let t='내 위치를 찾는 중이에요.';const to=target();
-  if(geo.got&&to){const d=dist(geo.pos.shown,to),near=S.at==='hint'?M[S.m].near:S.at==='final'?CONFIG.final.near:S.at==='home'?'도착했어요. 아래 버튼을 눌러 주세요.':'';
+  if(geo.got&&to){const d=dist(geo.pos.shown,to),near=S.at==='hint'?M[S.m].near:CONFIG.final.near;
     t=geo.near==='here'?near:geo.near==='wait'?'거의 다 왔어요. 조금만 더 가세요.':(geo.off?'지도 밖에 있어요. ':'')+goalName()+'까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}
   if(e.textContent!==t)e.textContent=t;
 }
@@ -385,6 +386,7 @@ app.addEventListener('change',async e=>{
 });
 function start(d){
   try{d=d?.at?d:JSON.parse(localStorage.getItem(KEY)||'null')}catch{d=null}
+  if(d?.at==='home')d.at='end';
   if(d&&V[d.at])S={...blank(),...d};draw(false);
 }
 start();
