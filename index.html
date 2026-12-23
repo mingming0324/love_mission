@@ -49,7 +49,7 @@ input.code{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:.2e
 .num{font-size:40px;font-weight:600;letter-spacing:.15em;line-height:1.3;margin:4px 0}
 .fresh{animation:in .7s ease-out}@keyframes in{from{opacity:0;transform:translateY(-14px)}}
 .v-hint .art,.v-final .art,.v-home .art{height:54vh;height:54dvh}
-#me{transition:transform .9s ease-out}#me.now{transition:none}.glow{opacity:.75;animation:glow 3.2s ease-in-out infinite}@keyframes glow{50%{opacity:.3}}
+#me{transition:transform 1s linear}#me.now{transition:none}.glow{opacity:.75;animation:glow 3.2s ease-in-out infinite}@keyframes glow{50%{opacity:.3}}
 .dist{font-size:22px;font-weight:600;color:var(--blue);margin-bottom:14px}
 @media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-hint .art,.v-final .art,.v-home .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -221,16 +221,21 @@ function staffView(){
   let svg='';if(self.qrcode){const q=qrcode(0,'M');q.addData(Q[tab][1]);q.make();svg=q.createSvgTag({cellSize:8,margin:32,scalable:true})}
   return `<h1 tabindex="-1">${Q[tab][0]}</h1><p><b>${Q[tab][2]}</b> 담당자용입니다. 이 화면을 참가자에게 보여주세요.</p><div class="qr">${svg}<p class="num">${Q[tab][1]}</p></div><h2 style="margin-top:24px">다른 QR 보기</h2><div class="tabs">${Q.map((q,i)=>`<button type="button" data-a="tab:${i}" aria-pressed="${i===tab}">${q[0]}</button>`).join('')}</div>${btn('leave','참가자 화면으로')}<h2 style="margin-top:28px">행사 준비</h2><p class="small">교회 입구와 교육관 입구에 직접 서서 눌러 주세요.</p>${btn('where','이 자리 좌표 확인')}<p id="coord" class="dist" style="user-select:all;margin-top:12px"></p><p class="err" id="err" role="alert"></p>${btn('reset','이 휴대폰 진행 기록 지우기','quiet')}`;
 }
-/* GPS 흔들림 보정: 오차가 큰 신호일수록 조금만 반영하고, 확실히 움직였을 때만 캐릭터를 옮긴다 */
+/* GPS 보정: 걷는 중에는 바로 따라가고, 서 있을 때는 흔들림을 무시한다 */
 function steady(old,c,time){
   const now=[c.latitude,c.longitude],acc=Math.max(3,c.accuracy);
-  if(!old)return{at:now,shown:now,v:acc*acc,time,accuracy:acc,far:0};
-  const s={...old,time},dt=Math.min(10,Math.max(.2,(time-old.time)/1000)),gap=dist(old.at,now);
+  if(!old)return{at:now,shown:now,v:acc*acc,time,accuracy:acc,far:0,drift:[0,0]};
+  const s={...old,time},dt=Math.min(10,Math.max(.2,(time-old.time)/1000)),off=metres(old.at,now),gap=Math.hypot(...off);
   if(gap>40+acc){if(++s.far<3)return s;return steady(null,c,time)} // 갑자기 멀리 튄 값은 세 번 이어질 때만 믿는다
-  s.far=0;s.v=old.v+dt*2;const k=s.v/(s.v+acc*acc);s.v*=1-k;
-  s.at=[old.at[0]+(now[0]-old.at[0])*k,old.at[1]+(now[1]-old.at[1])*k];s.accuracy=old.accuracy+(acc-old.accuracy)*.3;
-  if(s.anchor){if(dist(s.anchor,s.at)<=10+s.accuracy*.5)return s;s.anchor=null} // 출발점을 확실히 벗어날 때까지 고정
-  if(dist(s.shown,s.at)>4+s.accuracy*.6)s.shown=s.at;
+  s.far=0;s.accuracy=old.accuracy+(acc-old.accuracy)*.4;
+  // 걷는 중인지: 휴대폰이 알려준 속도, 없으면 같은 방향으로 계속 밀리는지로 판단
+  s.drift=(old.drift||[0,0]).map((d,i)=>d+(off[i]-d)*.5);
+  const speed=c.speed>=0&&c.speed!==null?c.speed:null,trend=Math.hypot(...s.drift);
+  const walking=acc<=20&&(speed===null?trend>1+acc*.5:speed>.5);
+  s.v=old.v+dt*(walking?25:.6);const k=s.v/(s.v+acc*acc*(walking?.35:1));s.v*=1-k;
+  s.at=[old.at[0]+(now[0]-old.at[0])*k,old.at[1]+(now[1]-old.at[1])*k];
+  if(s.anchor){if(dist(s.anchor,s.at)<=(walking?4:8)+s.accuracy*(walking?.3:.6))return s;s.anchor=null} // 출발점을 벗어날 때까지 고정
+  if(dist(s.shown,s.at)>(walking?(speed===null?1:.5):4+s.accuracy*.6))s.shown=s.at;
   return s;
 }
 const begin=(at,anchor)=>({at,shown:at,v:25,time:Date.now(),accuracy:5,far:0,anchor});
@@ -244,7 +249,7 @@ const GEO_ERR={1:'위치 사용이 꺼져 있어요. 휴대폰과 브라우저 �
 function stopGeo(){if(geo.id!==null)navigator.geolocation.clearWatch(geo.id);clearTimeout(geo.timer);if(geo.got)geo.keep=geo.pos;Object.assign(geo,{on:false,id:null,pos:null,got:false,near:''})}
 function watch(ok,bad){
   if(!navigator.geolocation){bad({code:2});return null}
-  return navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+  return navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 }
 function startGeo(){
   geo.on=true;geo.screen=S.at;
