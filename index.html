@@ -68,7 +68,8 @@ const CONFIG={
   // 좌표: 담당자 화면의 '이 자리 좌표 확인'에서 나온 값을 넣습니다. 예) [37.123456,127.123456]
   churchAt:[36.345563,127.353051], // 교회 입구 [위도,경도]. 출발점이자 마지막 목적지
   hallAt:[36.346260,127.353544],           // 교육관 입구 [위도,경도]. 넣으면 남은 거리와 자동 도착이 켜집니다
-  arriveMeters:25,        // 교육관에서 이 거리 안에 들어오면 도착
+  arriveMeters:15,        // 목적지에서 이 거리(m) 안에 들어와
+  arriveSeconds:5,        // 이 시간(초) 동안 머물면 도착
   route:['교회 입구에서 출발하기','교회 건물 옆을 따라 교육관 쪽으로 걷기','교육관 입구에 도착하기'],
   missions:[
     {church:'버가모 교회',title:'옷을 입고',place:'교육관 2층 초등부실',
@@ -79,13 +80,13 @@ const CONFIG={
      how:'성공하면 담당자가 QR을 보여줍니다.'},
     {church:'빌라델비아 교회',title:'즐거이 헌신',place:'시설부 2층',
      hint:'교회 곳곳을 고치고 돌보는 분들이 있는 곳이에요. 계단으로 2층까지 올라가세요.',
-     at:[36.346122,127.353072],near:'거의 다 왔어요. 2층으로 올라가세요.',
+     at:[36.346122,127.353072],near:'시설부에 도착했어요. 2층으로 올라가세요.',
      code:'3894',
      ask:'무엇으로 헌신할까요?',picks:['헌금','봉사','섬김','기도'],
      task:p=>`‘${p}’의 기쁨을 담아 활짝 웃는 사진을 찍으세요.`,
      how:'함께한 사람이 모두 나오게 찍어 주세요.'}],
   start:'갈릴리 수양관',    // 교회 입구. 출발점이자 마지막 도착점
-  final:{church:'라오디게아 교회',text:'대전교회 안으로 들어가세요.',near:'거의 다 왔어요. 교회 안으로 들어가세요.',
+  final:{church:'라오디게아 교회',text:'대전교회 안으로 들어가세요.',near:'교회에 도착했어요. 안으로 들어가세요.',
      pin:[572,1308],       // 그림 지도에서 핀 자리 (교회 지붕 위)
      snack:true},          // 간식을 주지 않으면 false 로
   talk:['내가 고른 옷은 지금 나에게 왜 필요한가요?','즐겁게 헌신했던 순간을 하나 나눠 주세요.','이번 주에 함께 실천할 한 가지를 정해 보세요.']
@@ -234,26 +235,32 @@ function steady(old,c,time){
   const now=[c.latitude,c.longitude],acc=Math.max(3,c.accuracy);
   if(!old)return{at:now,shown:now,v:acc*acc,time,accuracy:acc,far:0};
   const s={...old,time},dt=Math.min(10,Math.max(.2,(time-old.time)/1000)),gap=dist(old.at,now);
-  if(gap>40+acc){if(++s.far<2)return s;return{...steady(null,c,time)}} // 갑자기 멀리 튄 값은 두 번 이어질 때만 믿는다
+  if(gap>40+acc){if(++s.far<3)return s;return steady(null,c,time)} // 갑자기 멀리 튄 값은 세 번 이어질 때만 믿는다
   s.far=0;s.v=old.v+dt*2;const k=s.v/(s.v+acc*acc);s.v*=1-k;
   s.at=[old.at[0]+(now[0]-old.at[0])*k,old.at[1]+(now[1]-old.at[1])*k];s.accuracy=old.accuracy+(acc-old.accuracy)*.3;
+  if(s.anchor){if(dist(s.anchor,s.at)<=10+s.accuracy*.5)return s;s.anchor=null} // 출발점을 확실히 벗어날 때까지 고정
   if(dist(s.shown,s.at)>4+s.accuracy*.6)s.shown=s.at;
   return s;
 }
+const begin=(at,anchor)=>({at,shown:at,v:25,time:Date.now(),accuracy:5,far:0,anchor});
 /* 위치: 참가자가 '내 위치 켜기'를 누를 때만 사용 */
 const target=()=>S.at==='nav'?CONFIG.hallAt:S.at==='final'||S.at==='home'?CONFIG.churchAt:M[S.m].at;
 const goalName=()=>S.at==='hint'?M[S.m].church:S.at==='final'?CONFIG.final.church:S.at==='home'?CONFIG.start:'교육관';
 const gerr=t=>{const e=document.getElementById('gerr');if(e)e.textContent=t};
-const geo={on:false,screen:'',id:null,pos:null,arrived:false};
+const geo={on:false,screen:'',id:null,pos:null,arrived:false,got:false,near:'',timer:0,keep:null};
 const GEO_ERR={1:'위치 사용이 꺼져 있어요. 휴대폰과 브라우저 설정에서 위치를 허용하거나, 아래 단계를 눌러 진행해 주세요.',2:'지금 위치를 찾을 수 없어요. 하늘이 보이는 곳에서 다시 시도해 주세요.',3:'위치를 찾는 데 오래 걸리고 있어요. 하늘이 보이는 곳으로 나가 주세요.'};
-function stopGeo(){if(geo.id!==null)navigator.geolocation.clearWatch(geo.id);Object.assign(geo,{on:false,id:null,pos:null})}
+function stopGeo(){if(geo.id!==null)navigator.geolocation.clearWatch(geo.id);clearTimeout(geo.timer);if(geo.got)geo.keep=geo.pos;Object.assign(geo,{on:false,id:null,pos:null,got:false,near:''})}
 function watch(ok,bad){
   if(!navigator.geolocation){bad({code:2});return null}
   return navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 }
 function startGeo(){
-  geo.on=true;geo.screen=S.at;geo.arrived=false;draw(false);
-  geo.id=watch(p=>{geo.pos=steady(geo.pos,p.coords,p.timestamp);moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.pos)gerr(GEO_ERR[e.code]||GEO_ERR[2])});
+  geo.on=true;geo.screen=S.at;geo.arrived=false;
+  // 처음 길 안내는 교회 입구에서, 그다음부터는 마지막 자리에서 이어서 시작한다
+  if(S.at==='nav'&&S.walk<=1&&CONFIG.churchAt)geo.pos=begin(CONFIG.churchAt,CONFIG.churchAt);
+  else if(geo.keep&&Date.now()-geo.keep.time<6e5)geo.pos={...geo.keep,anchor:null,v:geo.keep.v+100,far:0};
+  draw(false);
+  geo.id=watch(p=>{geo.got=true;geo.pos=steady(geo.pos,p.coords,p.timestamp);moveMe()},e=>{if(e.code===1){stopGeo();draw(false)}if(!geo.got)gerr(GEO_ERR[e.code]||GEO_ERR[2])});
 }
 let last=null;
 function put(xy,ring){ // 사람을 옮긴다. 직전 자리에서 새 자리로 부드럽게 걷는다
@@ -269,18 +276,24 @@ function showMe(){
 function arrive(){S.end=true;fresh='end';go('talk')}
 function moveMe(){
   if(!geo.on)return;
-  const at=geo.pos.shown,to=target(),[x,y]=spotOf(at);gerr('');
+  const at=geo.pos.shown,to=target(),[x,y]=spotOf(at);if(geo.got)gerr('');
   const weak=document.getElementById('weak');if(weak)weak.hidden=geo.pos.accuracy<=20;
   const cx=Math.min(860,Math.max(60,x)),cy=Math.min(1500,Math.max(610,y));
   geo.off=Math.hypot(x-cx,y-cy)>10*MAP.m;put([cx,cy],geo.off?0:geo.pos.accuracy);showDist();
-  if(S.at==='nav'&&to&&geo.pos.accuracy<=50&&dist(geo.pos.at,to)<=CONFIG.arriveMeters){
-    navigator.vibrate?.(200);S.walk=CONFIG.route.length;geo.arrived=true;go('hub');
-  }
+  if(!geo.got||!to)return;
+  const d=dist(geo.pos.at,to);
+  if(!geo.near&&!geo.pos.anchor&&geo.pos.accuracy<=35&&d<=CONFIG.arriveMeters){geo.near='wait';clearTimeout(geo.timer);geo.timer=setTimeout(here,CONFIG.arriveSeconds*1000);showDist()}
+  else if(geo.near==='wait'&&d>CONFIG.arriveMeters+5||geo.near==='here'&&d>CONFIG.arriveMeters+20){geo.near='';clearTimeout(geo.timer);showDist()}
+}
+function here(){ // 목적지 근처에 충분히 머물렀다
+  if(!geo.on||geo.near!=='wait')return;
+  geo.near='here';navigator.vibrate?.(200);
+  if(S.at==='nav'){S.walk=CONFIG.route.length;geo.arrived=true;go('hub')}else showDist();
 }
 function showDist(){
   const e=document.getElementById('dist');if(!e)return;let t='내 위치를 찾는 중이에요.';const to=target();
-  if(geo.pos&&to){const d=dist(geo.pos.shown,to),near=S.at==='hint'?M[S.m].near:S.at==='final'?CONFIG.final.near:S.at==='home'?'거의 다 왔어요.':'';
-    t=near&&d<=CONFIG.arriveMeters&&geo.pos.accuracy<=50?near:(geo.off?'지도 밖에 있어요. ':'')+goalName()+'까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}
+  if(geo.got&&to){const d=dist(geo.pos.shown,to),near=S.at==='hint'?M[S.m].near:S.at==='final'?CONFIG.final.near:S.at==='home'?'도착했어요. 아래 버튼을 눌러 주세요.':'';
+    t=geo.near==='here'?near:geo.near==='wait'?'거의 다 왔어요. 조금만 더 가세요.':(geo.off?'지도 밖에 있어요. ':'')+goalName()+'까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}
   if(e.textContent!==t)e.textContent=t;
 }
 let spot=null;
