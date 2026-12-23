@@ -51,10 +51,10 @@ input.code{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:.2e
 .qr{background:#fff;padding:10px;border-radius:12px;text-align:center}.qr svg{width:100%;max-width:320px;height:auto;display:block;margin:auto}
 .num{font-size:40px;font-weight:600;letter-spacing:.15em;line-height:1.3;margin:4px 0}
 .fresh{animation:in .7s ease-out}@keyframes in{from{opacity:0;transform:translateY(-14px)}}
-.v-nav .art,.v-hint .art,.v-final .art{height:54vh;height:54dvh}
+.v-nav .art,.v-hint .art,.v-final .art,.v-home .art{height:54vh;height:54dvh}
 #me{transition:transform .9s ease-out}#me.now{transition:none}#pin{animation:hop 1.4s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-14px)}}
 .dist{font-size:22px;font-weight:600;color:var(--blue);margin-bottom:14px}
-@media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-nav .art,.v-hint .art,.v-final .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
+@media(min-width:860px){#app{flex-direction:row}.art,.v-start .art,.v-nav .art,.v-hint .art,.v-final .art,.v-home .art{flex:1;height:100vh;position:sticky;top:0;padding:4vh 0 0}main{flex:0 0 520px;padding:9vh 40px 40px}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"><main><h1>거룩한 옷을 입고 즐거이 헌신하자</h1><p>불러오는 중이에요.</p></main></div>
@@ -69,21 +69,23 @@ const CONFIG={
   arriveMeters:25,        // 교육관에서 이 거리 안에 들어오면 도착
   route:['교회 입구에서 출발하기','교회 건물 옆을 따라 교육관 쪽으로 걷기','교육관 입구에 도착하기'],
   missions:[
-    {church:'버가모 교회',title:'옷을 입고',sample:true, // 실제 힌트로 바꾼 뒤 false 로
-     hint:'교육관에서 말씀이 가장 많이 꽂혀 있는 곳을 찾아가세요.',
+    {church:'버가모 교회',title:'옷을 입고',place:'교육관 2층 초등부실',
+     hint:'교육관 2층으로 올라가세요. 초등학생 친구들이 모이는 방을 찾아보세요.',
      code:'2817',doneCode:'6352',
      ask:'어떤 옷을 입을까요?',picks:['말씀','기도','교제','전도'],
      task:p=>`‘${p}’의 거룩한 옷을 손을 쓰지 않고 입으세요.`,
      how:'성공하면 담당자가 QR을 보여줍니다.'},
-    {church:'빌라델비아 교회',title:'즐거이 헌신',
-     // 시설부 2층
+    {church:'빌라델비아 교회',title:'즐거이 헌신',place:'시설부 2층',
      hint:'교회 곳곳을 고치고 돌보는 분들이 있는 곳이에요. 계단으로 2층까지 올라가세요.',
      at:[36.346122,127.353072],near:'거의 다 왔어요. 2층으로 올라가세요.',
      code:'3894',
      ask:'무엇으로 헌신할까요?',picks:['헌금','봉사','섬김','기도'],
      task:p=>`‘${p}’의 기쁨을 담아 활짝 웃는 사진을 찍으세요.`,
      how:'함께한 사람이 모두 나오게 찍어 주세요.'}],
-  final:{church:'라오디게아 교회',text:'처음 출발했던 장소로 돌아가세요.'},
+  start:'갈릴리 수양관',    // 교회 입구. 출발점이자 마지막 도착점
+  final:{church:'라오디게아 교회',text:'대전교회 안으로 들어가세요.',near:'거의 다 왔어요. 교회 안으로 들어가세요.',
+     pin:[572,1308],       // 그림 지도에서 핀 자리 (교회 지붕 위)
+     snack:true},          // 간식을 주지 않으면 false 로
   talk:['내가 고른 옷은 지금 나에게 왜 필요한가요?','즐겁게 헌신했던 순간을 하나 나눠 주세요.','이번 주에 함께 실천할 한 가지를 정해 보세요.']
 };
 /* ─────────────────────────────────────────────── */
@@ -147,8 +149,8 @@ const ART=
  +quad([[254,1376],[294,1373],[300,1425],[260,1428]],D)+`<path d="M255 1386l40-3M257 1397l39-3M258 1408l39-3M259 1419l40-3" stroke="#8b93b5" stroke-width="4"/>`
  +[1180,1290].map((y,k)=>bush(208+k*14,y)).join('');
 const map=()=>{
-  const f=S.at==='final',goal=target(),name=S.at==='hint'?M[S.m].church.replace(' 교회',''):f?CONFIG.final.church.replace(' 교회',''):'교육관';
-  const [gx,gy]=goal?spotOf(goal):[0,0],w=name.length*36+44;
+  const goal=target(),name=goalName().replace(' 교회','');
+  const [gx,gy]=S.at==='final'?CONFIG.final.pin:goal?spotOf(goal):[0,0],w=name.length*36+44;
   return `<svg viewBox="20 480 880 1050" style="overflow:visible" preserveAspectRatio="xMidYMid meet" role="img" aria-label="교회와 교육관 그림 지도. 목적지는 ${name}">
   <path d="M-900 200H1900V1900H-900z" fill="#3f63d8"/>
   <path d="M150 600Q150 522 214 517L1900 736V1900H215L182 1460 148 1180 142 1045z" fill="#5f82ea"/>
@@ -166,7 +168,7 @@ const verify=(kind,label)=>`<label class="btn go">${label}<input type="file" id=
   <form id="codeForm" data-kind="${kind}"><label class="f" for="codeIn">또는 인증번호 입력</label><input class="code" id="codeIn" inputmode="numeric" maxlength="4" autocomplete="off"><button>확인</button></form><p class="err" id="err" role="alert"></p>`;
 
 const V={
- start:()=>`<h1 tabindex="-1">거룩한 옷을 입고 즐거이 헌신하자</h1><p class="verse">주의 권능의 날에 주의 백성이 거룩한 옷을 입고 즐거이 헌신하니 (시편 110:3)</p>
+ start:()=>`<h1 tabindex="-1">거룩한 옷을 입고 즐거이 헌신하자</h1><p class="verse">주의 권능의 날에 주의 백성이 거룩한 옷을 입고 즐거이 헌신하니 (시편 110:3)</p><p><b>${CONFIG.start}</b>(교회 입구)에서 출발합니다.</p>
   ${btn('to:nav','출발하기','go')}${btn('staff','담당자 화면','quiet')}`,
  nav:()=>`<h1 tabindex="-1">교육관으로 가세요</h1>${geoBox('go')}<p>${geo.on?'위치가 잘 안 맞으면 지나온 곳을 눌러 주세요.':'위치를 켜지 않으려면 지나온 곳을 차례로 눌러 주세요.'}</p>
   <ol class="route">${CONFIG.route.map((r,i)=>`<li><button type="button" data-a="walk:${i}" aria-pressed="${i<S.walk}">${r}</button></li>`).join('')}</ol>${note(CONFIG.sample)}
@@ -180,19 +182,23 @@ const V={
   m.doneCode?verify('done','성공 QR 찍기')
   :S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">${btn('finish','이 사진으로 완료','go')}<label class="btn" style="margin-top:10px">다시 찍기<input type="file" id="pic" accept="image/*"></label>`
   :`<label class="btn go">웃는 사진 찍기<input type="file" id="pic" accept="image/*"></label><p class="small" style="margin-top:12px">사진은 이 휴대폰에만 남고 어디에도 전송되지 않아요.</p>`}<p class="err" id="${m.doneCode?'err2':'err'}" role="alert"></p>${back('pick','다시 고르기')}`},
- final:()=>`<h1 tabindex="-1">${CONFIG.final.church}로 가시오</h1><p class="hint">${CONFIG.final.text}</p><p>미션 2개를 모두 마쳤습니다. 마지막 목적지에서 함께 만나요.</p>${CONFIG.churchAt?geoBox(''):''}${btn('arrive','도착했어요','go')}`,
- talk:()=>`<h1 tabindex="-1">이제 함께 교제해요</h1><p class="verse">볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라 (요한계시록 3:20)</p>
-  ${S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">`:''}<p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 헌신했습니다.</p><h2>함께 나눌 이야기</h2><ol class="talk">${CONFIG.talk.map(t=>`<li>${t}</li>`).join('')}</ol>`
+ final:()=>`<h1 tabindex="-1">${CONFIG.final.church}로 가시오</h1><p class="hint">${CONFIG.final.text}</p><p>미션 2개를 모두 마쳤습니다.${CONFIG.final.snack?' 간식이 기다리고 있어요.':''}</p>${geoBox('')}${btn('arrive','도착했어요','go')}`,
+ talk:()=>`<h1 tabindex="-1">${CONFIG.final.snack?'간식을 먹으며 교제해요':'이제 함께 교제해요'}</h1><p class="verse">볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라 (요한계시록 3:20)</p>
+  <h2>함께 나눌 이야기</h2><ol class="talk">${CONFIG.talk.map(t=>`<li>${t}</li>`).join('')}</ol>${btn('to:home',CONFIG.start+'으로 가기','go')}`,
+ home:()=>`<h1 tabindex="-1">${CONFIG.start}으로 가세요</h1><p class="hint">처음 출발했던 교회 입구로 돌아가세요.</p>${geoBox('')}${btn('to:end','도착했어요','go')}${back('talk')}`,
+ end:()=>`<h1 tabindex="-1">모두 마쳤어요!</h1><p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 즐거이 헌신했습니다.</p>
+  ${S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">`:''}${back('talk','나눔 질문 다시 보기')}`
 };
 const ro=w=>{const k=(w.charCodeAt(w.length-1)-0xAC00)%28;return k===0||k===8?'로':'으로'};
-const Q=[...M.flatMap(m=>[[m.church+' 도착',m.code],...(m.doneCode?[[m.church+' 미션 성공',m.doneCode]]:[])])];
+const Q=[...M.flatMap(m=>[[m.church+' 도착',m.code,m.place],...(m.doneCode?[[m.church+' 미션 성공',m.doneCode,m.place]]:[])])];
 function staffView(){
   if(staff==='pin')return `<h1 tabindex="-1">담당자 화면</h1><p>담당자 비밀번호를 입력해 주세요.</p><form id="pinForm"><label class="f" for="staffIn">비밀번호</label><input class="code" id="staffIn" inputmode="numeric" maxlength="8" autocomplete="off"><button>열기</button></form><p class="err" id="err" role="alert"></p>${btn('leave','참가자 화면으로','quiet')}`;
   let svg='';if(self.qrcode){const q=qrcode(0,'M');q.addData(Q[tab][1]);q.make();svg=q.createSvgTag({cellSize:8,margin:32,scalable:true})}
-  return `<h1 tabindex="-1">${Q[tab][0]}</h1><p>이 화면을 참가자에게 보여주세요.</p><div class="qr">${svg}<p class="num">${Q[tab][1]}</p></div><h2 style="margin-top:24px">다른 QR 보기</h2><div class="tabs">${Q.map((q,i)=>`<button type="button" data-a="tab:${i}" aria-pressed="${i===tab}">${q[0]}</button>`).join('')}</div>${btn('leave','참가자 화면으로')}<h2 style="margin-top:28px">행사 준비</h2><p class="small">교회 입구와 교육관 입구에 직접 서서 눌러 주세요.</p>${btn('where','이 자리 좌표 확인')}<p id="coord" class="dist" style="user-select:all;margin-top:12px"></p><p class="err" id="err" role="alert"></p>${btn('reset','이 휴대폰 진행 기록 지우기','quiet')}`;
+  return `<h1 tabindex="-1">${Q[tab][0]}</h1><p><b>${Q[tab][2]}</b> 담당자용입니다. 이 화면을 참가자에게 보여주세요.</p><div class="qr">${svg}<p class="num">${Q[tab][1]}</p></div><h2 style="margin-top:24px">다른 QR 보기</h2><div class="tabs">${Q.map((q,i)=>`<button type="button" data-a="tab:${i}" aria-pressed="${i===tab}">${q[0]}</button>`).join('')}</div>${btn('leave','참가자 화면으로')}<h2 style="margin-top:28px">행사 준비</h2><p class="small">교회 입구와 교육관 입구에 직접 서서 눌러 주세요.</p>${btn('where','이 자리 좌표 확인')}<p id="coord" class="dist" style="user-select:all;margin-top:12px"></p><p class="err" id="err" role="alert"></p>${btn('reset','이 휴대폰 진행 기록 지우기','quiet')}`;
 }
 /* 위치: 참가자가 '내 위치 켜기'를 누를 때만 사용 */
-const target=()=>S.at==='nav'?CONFIG.hallAt:S.at==='final'?CONFIG.churchAt:M[S.m].at;
+const target=()=>S.at==='nav'?CONFIG.hallAt:S.at==='final'||S.at==='home'?CONFIG.churchAt:M[S.m].at;
+const goalName=()=>S.at==='hint'?M[S.m].church:S.at==='final'?CONFIG.final.church:S.at==='home'?CONFIG.start:'교육관';
 const gerr=t=>{const e=document.getElementById('gerr');if(e)e.textContent=t};
 const geo={on:false,screen:'',id:null,pos:null,arrived:false};
 const GEO_ERR={1:'위치 사용이 꺼져 있어요. 휴대폰과 브라우저 설정에서 위치를 허용하거나, 아래 단계를 눌러 진행해 주세요.',2:'지금 위치를 찾을 수 없어요. 하늘이 보이는 곳에서 다시 시도해 주세요.',3:'위치를 찾는 데 오래 걸리고 있어요. 하늘이 보이는 곳으로 나가 주세요.'};
@@ -222,14 +228,14 @@ function moveMe(){
   const at=[geo.pos.latitude,geo.pos.longitude],to=target(),[x,y]=spotOf(at);gerr('');
   const cx=Math.min(860,Math.max(60,x)),cy=Math.min(1500,Math.max(610,y));
   geo.off=Math.hypot(x-cx,y-cy)>10*MAP.m;put([cx,cy],geo.off?0:geo.pos.accuracy);showDist();
-  if(S.at!=='hint'&&to&&geo.pos.accuracy<=50&&dist(at,to)<=CONFIG.arriveMeters){
-    navigator.vibrate?.(200);if(S.at==='final'){arrive();return}S.walk=CONFIG.route.length;geo.arrived=true;go('hub');
+  if(S.at==='nav'&&to&&geo.pos.accuracy<=50&&dist(at,to)<=CONFIG.arriveMeters){
+    navigator.vibrate?.(200);S.walk=CONFIG.route.length;geo.arrived=true;go('hub');
   }
 }
 function showDist(){
   const e=document.getElementById('dist');if(!e)return;let t='내 위치를 찾는 중이에요.';const to=target();
-  if(geo.pos&&to){const d=dist([geo.pos.latitude,geo.pos.longitude],to),m=S.at==='hint'&&M[S.m];
-    t=m&&m.near&&d<=CONFIG.arriveMeters&&geo.pos.accuracy<=50?m.near:(geo.off?'지도 밖에 있어요. ':'')+(m?m.church:S.at==='final'?CONFIG.final.church:'교육관')+'까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}
+  if(geo.pos&&to){const d=dist([geo.pos.latitude,geo.pos.longitude],to),near=S.at==='hint'?M[S.m].near:S.at==='final'?CONFIG.final.near:S.at==='home'?'거의 다 왔어요.':'';
+    t=near&&d<=CONFIG.arriveMeters&&geo.pos.accuracy<=50?near:(geo.off?'지도 밖에 있어요. ':'')+goalName()+'까지 직선거리 '+(d<1000?Math.round(d/5)*5+'m':(d/1000).toFixed(1)+'km')}
   if(e.textContent!==t)e.textContent=t;
 }
 let spot=null;
@@ -241,7 +247,7 @@ function where(){
 function draw(move=true){
   const at=staff?'staff':S.at;if(geo.on&&at!==geo.screen)stopGeo();if(at!=='staff')stopSpot();if(at!=='hub')geo.arrived=false;
   app.className="v-"+at;
-  app.innerHTML=`<div class="art">${at==='nav'||at==='hint'&&M[S.m].at||at==='final'&&CONFIG.churchAt?map():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
+  app.innerHTML=`<div class="art">${at==='nav'||at==='hint'&&M[S.m].at||at==='final'||at==='home'?map():robe()}</div><main>${staff?staffView():V[S.at]()}</main>`;
   showMe();
   if(move){scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
   fresh='';if(!staff)save();
