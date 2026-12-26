@@ -256,7 +256,7 @@ const V={
   :S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">${btn('finish','이 사진으로 완료','go')}<label class="btn" style="margin-top:10px">다시 찍기<input type="file" id="pic" accept="image/*"></label>`
   :`<label class="btn go">웃는 사진 찍기<input type="file" id="pic" accept="image/*"></label><p class="small" style="margin-top:12px">사진은 이 휴대폰에만 남고 어디에도 전송되지 않아요.</p>`}<p class="err" id="${m.doneCode?'err2':'err'}" role="alert"></p>${back('pick','다시 고르기')}`},
  final:()=>`<h1 tabindex="-1">${CONFIG.final.church}로 가시오</h1><p class="hint">${CONFIG.final.text}</p><p>미션 2개를 모두 마쳤습니다.${CONFIG.final.snack?' 간식이 기다리고 있어요.':''}</p>${geoBox('')}${btn('arrive','도착했어요','go')}`,
- talk:()=>`<h1 tabindex="-1">${CONFIG.final.snack?'간식을 먹으며 교제해요':'이제 함께 교제해요'}</h1><h2>${S.name?esc(S.name)+' 님, ':''}모두 마쳤어요!</h2><p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 즐거이 헌신했습니다.</p>
+ talk:()=>`<h1 tabindex="-1">함께 교제하고 나눠봐요</h1><h2>${S.name?esc(S.name)+' 님, ':''}모두 마쳤어요!</h2><p>우리는 <b>${M[0].picks[S.picks[0]]}</b>의 옷을 입고 <b>${M[1].picks[S.picks[1]]}</b>${ro(M[1].picks[S.picks[1]])} 즐거이 헌신했습니다.</p>
   ${S.photo?`<img class="photo" alt="우리가 찍은 웃는 사진" src="${S.photo}">`:''}<h2>함께 나눌 이야기</h2><ol class="talk">${CONFIG.talk.map(t=>`<li>${t}</li>`).join('')}</ol>
   <p class="verse">볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라 (요한계시록 3:20)</p>${btn('to:end',CONFIG.end+'으로 가기','go')}`,
  end:()=>`<h1 tabindex="-1">${CONFIG.closing}</h1><a class="link go" href="${CONFIG.retreatUrl}" target="_blank" rel="noopener">동계수련회 홈페이지 보기</a>${back('talk')}`
