@@ -76,7 +76,7 @@ const CONFIG={
      hint:'계단은 오르지 않아도 돼요. 땅과 가장 가까운 곳에서 교회를 고치고 돌보는 손길을 찾아보세요.',
      at:[36.346122,127.353072],near:'도착했어요! 힌트를 보세요.',
      code:'3894',
-     ask:'무엇으로 헌신할까요?',picks:['헌금','봉사','섬김','기도'],
+     ask:'무엇으로 헌신할까요?',picks:['헌금','봉사','섬김','시간'],
      task:p=>`‘${p}’의 기쁨을 담아 활짝 웃는 사진을 찍으세요.`,
      how:'함께한 사람이 모두 나오게 찍어 주세요.'}],
   start:'대전교회',         // 출발 장소(교회 입구) 이름
@@ -153,12 +153,12 @@ const flower=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})">${[0,72
 const mompe=()=>{const p='M-36-62h72q26 40 22 84-2 28-12 44h-34q-8-34-12-58-4 24-12 58h-34q-10-16-12-44-4-44 22-84z';return `<clipPath id="mp"><path d="${p}"/></clipPath><path d="${p}" fill="#6d2f8e"/><g clip-path="url(#mp)">${[[-30,-34,1,'#ff9dbb'],[4,-40,.9,'#fff'],[34,-28,1,'#ff5d73'],[-14,-14,.85,'#ff5d73'],[20,-6,1,'#ff9dbb'],[-42,2,1,'#fff'],[46,8,.9,'#fff'],[-24,24,1,'#ff9dbb'],[28,28,1,'#ff5d73'],[-44,38,.9,'#ff5d73'],[46,44,.9,'#ff9dbb'],[-20,52,.8,'#fff'],[24,54,.8,'#fff']].map(f=>flower(...f)).join('')}${[[-12,-32],[18,-24],[-32,-8],[6,12],[-36,20],[38,-8],[36,18],[-32,48],[36,56]].map(([x,y])=>`<path d="M${x} ${y}q6-8 12-2-6 6-12 2z" fill="#5fd0a0"/>`).join('')}<path d="M-60-66h120v14h-120zM-60 57h120v12h-120z" fill="#4d1c69"/></g><path d="${p}" fill="none" stroke="#17204a" stroke-width="4.5" stroke-linejoin="round"/><path d="M-26-60v7M-14-60v7M-2-60v7M10-60v7M22-60v7" stroke="#b98ad0" stroke-width="2.5"/>`};
 const noHand=`<circle r="27" fill="#fff" stroke="#d3224f" stroke-width="6"/><path d="M-8 14q-9-9-10-15 4-3 8 3v-14M-5 0v-13M1-1v-15M7 0v-12M12 2v-8q2 16-5 20h-15" fill="none" stroke="#17204a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-18-19l36 38" stroke="#d3224f" stroke-width="6"/>`;
 const wear=()=>scene('꽃무늬 몸빼바지를 손을 쓰지 않고 어떻게 입을지 궁금해하는 친구들',`<circle cx="200" cy="98" r="98" fill="#fff" opacity=".5"/><g transform="translate(200 98) scale(1.22)"><g class="hop">${mompe()}</g></g><g transform="translate(127 150)">${noHand}</g>${P[0](70,290,.86,null,null,.3,'',1)}${P[2](330,290,.86,null,null,.9,'',1)}${P[1](200,296,.62,null,null,1.3,'',1)}${ask(70,104,1,.2)}${ask(330,104,1,.8)}`);
-/* 무엇으로 헌신할까요: 헌금, 봉사, 섬김, 기도 */
-const offer=()=>scene('헌금, 봉사, 섬김, 기도 가운데 무엇을 할지 고르는 친구들',[
+/* 무엇으로 헌신할까요: 헌금, 봉사, 섬김, 시간 */
+const offer=()=>scene('헌금, 봉사, 섬김, 시간 가운데 무엇을 할지 고르는 친구들',[
  ['#2f63c9','<path d="M-25-16h50v34h-50z" fill="#fff" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/><path d="M-25-16L0 4 25-16" fill="none" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/>'+heart(0,6,.07,'#e23d6b')],
  ['#6d2f8e','<path d="M14-28L-4 6" stroke="#8f4a2a" stroke-width="6" stroke-linecap="round"/><path d="M-12 0l16 9-3 19q-16 3-29-9z" fill="#e9b63c" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/>'],
  ['#c8202f',heart(0,-9,.13,'#e23d6b')+'<path d="M-28 8q14-2 20 7h16q10-10 20-8-6 19-24 20h-14q-12-2-18-19z" fill="#f3c9a5" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/>'],
- ['#e9b63c','<path d="M0-28q-9 10-10 28l-10 18 14 10 6-9zM0-28q9 10 10 28l10 18-14 10-6-9z" fill="#f3c9a5" stroke="#17204a" stroke-width="4" stroke-linejoin="round"/>']
+ ['#e9b63c','<circle r="27" fill="#fff" stroke="#17204a" stroke-width="4"/><path d="M0-21v5M0 16v5M-21 0h5M16 0h5" stroke="#17204a" stroke-width="3.5" stroke-linecap="round"/><path d="M0-13V0l10 7" fill="none" stroke="#e23d6b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>']
 ].map(([c,icon],i)=>`<g transform="translate(${[58,150,250,342][i]} ${[92,58,58,92][i]})"><g class="hop" style="animation-delay:-${i*.5}s"><circle r="43" fill="#fffdf7" stroke="${c}" stroke-width="7"/>${icon}</g></g>`).join('')+P[1](200,288,.96,[-40,-130],[40,-130],.2)+P[3](102,290,.76,[-32,-148],[34,-84],.7)+P[2](298,290,.76,[-34,-84],[32,-148],1.2));
 /* 웃는 사진 */
 const photo=()=>scene('활짝 웃으며 함께 사진을 찍는 친구들',`<g transform="rotate(-3 200 140)"><rect x="72" y="16" width="256" height="238" rx="10" fill="#b83c63" opacity=".3" transform="translate(6 8)"/><rect x="72" y="16" width="256" height="238" rx="10" fill="#fffdf7"/><clipPath id="ph"><rect x="88" y="32" width="224" height="174"/></clipPath><g clip-path="url(#ph)"><rect x="88" y="32" width="224" height="174" fill="#ffd66e"/>${heart(200,104,.62,'#ffe9ae')}${P[0](134,258,1,[-34,-150],[36,-106],.2)}${P[2](266,258,1,[-36,-106],[34,-150],.9)}${P[1](200,268,1.1,[-34,-108],[34,-108],.5)}</g>${heart(200,230,.1,'#e23d6b')}<path d="M104 68V48h20M296 68V48h-20M104 170v20h20M296 170v20h-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><path class="hop" d="M336 18l7 20 20 7-20 7-7 20-7-20-20-7 20-7z" fill="#fff"/><path class="hop" style="animation-delay:-.9s" d="M54 188l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff"/>`);
